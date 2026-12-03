@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.11](https://github.com/hexlet-volunteers/runit/compare/v0.2.10...v0.2.11) (2026-12-03)
+
+
+### Build System
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /frontend ([#1014](https://github.com/hexlet-volunteers/runit/issues/1014)) ([3b47ae0](https://github.com/hexlet-volunteers/runit/commit/3b47ae02fe707269e90faad66828a3b939094657))
+* **deps:** bump minimatch and @fastify/static ([#1015](https://github.com/hexlet-volunteers/runit/issues/1015)) ([7186068](https://github.com/hexlet-volunteers/runit/commit/7186068f107083f62efc041d3ddccee6bc5b6188))
+
 ## [0.2.10](https://github.com/hexlet-volunteers/runit/compare/v0.2.9...v0.2.10) (2026-12-03)
 
 
