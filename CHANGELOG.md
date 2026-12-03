@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.10](https://github.com/hexlet-volunteers/runit/compare/v0.2.9...v0.2.10) (2026-12-03)
+
+
+### Build System
+
+* **deps:** bump react-router from 8.3.0 to 8.5.1 in /frontend ([#1012](https://github.com/hexlet-volunteers/runit/issues/1012)) ([6a6429f](https://github.com/hexlet-volunteers/runit/commit/6a6429f0594c3132f1b10755ea7ede13ca020d39))
+
 ## [0.2.9](https://github.com/hexlet-volunteers/runit/compare/v0.2.8...v0.2.9) (2026-11-23)
 
 
