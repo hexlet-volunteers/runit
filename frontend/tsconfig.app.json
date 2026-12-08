@@ -6,7 +6,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "allowJs": true,
-    "strict": false,
     "noEmit": true
   },
   "include": ["src", "vitest.setup.ts"],

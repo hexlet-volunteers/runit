@@ -144,7 +144,10 @@ export default function EditorPage() {
   /** Загрузка владельца сниппета для подписи в ShareModal. */
   const ownerQuery = useQuery({
     queryKey: ['v2-editor-owner', snippetQuery.data?.userId],
-    queryFn: () => useUserById(trpc, snippetQuery.data!.userId),
+    // Колонка user_id в схеме не помечена notNull, поэтому тип поля —
+    // number | null. Запрос включён только при userId != null (см. enabled
+    // ниже), так что сюда приходит число.
+    queryFn: () => useUserById(trpc, snippetQuery.data!.userId as number),
     enabled: snippetQuery.data?.userId != null,
   });
 
@@ -262,7 +265,11 @@ export default function EditorPage() {
 
   /** Обработчик монтирования Monaco Editor: отслеживание позиции курсора и хоткей Ctrl+Enter. */
   const handleEditorMount: OnMount = (editor, monaco) => {
-    editor.onDidChangeCursorPosition((e) => {
+    // Тип события описан вручную: пакет monaco-editor (peer-зависимость
+    // @monaco-editor/react) не установлен из-за legacy-peer-deps, поэтому все
+    // типы Monaco разрешаются в any, а skipLibCheck об этом молчит.
+    type CursorEvent = { position: { lineNumber: number; column: number } };
+    editor.onDidChangeCursorPosition((e: CursorEvent) => {
       setCursor({ line: e.position.lineNumber, col: e.position.column });
     });
     // eslint-disable-next-line no-bitwise
