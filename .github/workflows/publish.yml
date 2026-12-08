@@ -72,7 +72,7 @@ jobs:
             dockerfile: Dockerfile
           - name: Фронтенд
             image: runit-web
-            # Контекст — корень репозитория: фронту нужны типы из types/.
+            # Контекст — корень репозитория: фронту нужен tsconfig.base.json.
             dockerfile: frontend/Dockerfile
     steps:
       - uses: actions/checkout@v4

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { emailSchema } from '../../src/auth/email';
+import { emailSchema } from '../../src/auth/email.ts';
 
 describe('emailSchema', () => {
   test('принимает простой валидный email', () => {

@@ -9,7 +9,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run db:migrate && tsx watch src/server.ts",
-    "build": "tsc && node bin/fix-esm-imports.mjs",
+    "build": "tsc -b src",
     "build:frontend": "cd frontend && npm ci --include=dev && npm run build && rm -rf node_modules",
     "heroku-postbuild": "npm run build && npm run build:frontend",
     "start": "node dist/server.js",
@@ -19,7 +19,6 @@
     "db:drop": "drizzle-kit drop",
     "lint": "biome check src/ __tests__",
     "lint:fix": "biome check --write src/ __tests__",
-    "generate:types": "tsc --emitDeclarationOnly --outDir types",
     "runner:build-images": "tsx src/runner/buildImages.ts",
     "runner:pull-images": "tsx src/runner/pullImages.ts",
     "runner:smoke": "node bin/runner-smoke.mjs",
@@ -59,7 +58,7 @@
     "@types/node": "^24.6.2",
     "drizzle-kit": "^0.31.5",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.0"
   }

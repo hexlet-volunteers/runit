@@ -1,8 +1,8 @@
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod/v4';
-import { emailSchema } from '../auth/email';
-import { db } from './connection';
-import { isUniqueViolationOn } from './errors';
+import { emailSchema } from '../auth/email.ts';
+import { db } from './connection.ts';
+import { isUniqueViolationOn } from './errors.ts';
 import {
   type NewUser,
   type NewUserSettings,
@@ -10,7 +10,7 @@ import {
   type UserSettings,
   userSettings,
   users,
-} from './schema/schema';
+} from './schema/schema.ts';
 
 /**
  * Столбцы, безопасные для возврата клиенту — никогда не включают password

@@ -88,7 +88,7 @@ services:
 
   web:
     build:
-      # Контекст — корень репозитория: фронту нужны типы из types/.
+      # Контекст — корень репозитория: фронту нужен tsconfig.base.json.
       context: .
       dockerfile: frontend/Dockerfile
       # Значения Vite вшиваются в статику на сборке — задавать их через

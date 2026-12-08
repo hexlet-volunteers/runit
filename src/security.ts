@@ -2,8 +2,8 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { env } from './config/env';
-import { parsePositiveNumber } from './utils/parse-positive-number';
+import { env } from './config/env.ts';
+import { parsePositiveNumber } from './utils/parse-positive-number.ts';
 
 /**
  * Заголовки безопасности (#856) и ограничение частоты запросов (#858).

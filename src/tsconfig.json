@@ -1,0 +1,19 @@
+{
+  // lib, types и module (NodeNext) приходят из tsconfig.base.node.json.
+  "extends": "../tsconfig.base.node.json",
+  "compilerOptions": {
+    // composite делает бэкенд проектом, на который можно сослаться: тесты и
+    // фронтенд получают его типы через references, а `tsc -b` пересобирает
+    // их сам, когда исходники изменились. Раньше типы для фронтенда
+    // генерировались вручную в каталог types/ и хранились в репозитории —
+    // забытая генерация давала зелёную проверку против устаревших типов.
+    "composite": true,
+    // В импортах пишется имя файла, который лежит на диске: `./context.ts`.
+    // При сборке tsc заменяет расширение на `.js`.
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": ".",
+    "outDir": "../dist",
+    "sourceMap": true
+  },
+  "include": ["**/*"]
+}

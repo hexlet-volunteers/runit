@@ -1,4 +1,4 @@
-import type { RunLimits, RunnerLanguage } from './types';
+import type { RunLimits, RunnerLanguage } from './types.ts';
 
 export interface LanguageSpec {
   id: RunnerLanguage;

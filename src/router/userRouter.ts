@@ -1,13 +1,13 @@
 import { TRPCError } from '@trpc/server';
-import { hashPassword, validatePasswordPolicy } from '../auth/password';
-import { toPublicProfile, toPublicUser } from '../auth/publicUser';
+import { hashPassword, validatePasswordPolicy } from '../auth/password.ts';
+import { toPublicProfile, toPublicUser } from '../auth/publicUser.ts';
 import {
   type AuthenticatedUser,
   adminProcedure,
   protectedProcedure,
   publicProcedure,
   router,
-} from '../context';
+} from '../context.ts';
 
 import {
   createUser,
@@ -29,7 +29,7 @@ import {
   updateUserSchema,
   updateUserSettings,
   updateUserSettingsSchema,
-} from '../db/users';
+} from '../db/users.ts';
 
 /**
  * Доступ к данным конкретного пользователя: только он сам либо админ (#792).

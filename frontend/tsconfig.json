@@ -1,28 +1,9 @@
 {
-  "compilerOptions": {
-    "allowJs": true,
-    "checkJs": false,
-    "jsx": "react-jsx",
-    "module": "es2020",
-    "moduleResolution": "bundler",
-    "declaration": true,
-    "removeComments": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "target": "es2020",
-    "sourceMap": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": false,
-    "noImplicitAny": false,
-    "strictBindCallApply": false,
-    "forceConsistentCasingInFileNames": false,
-    "noFallthroughCasesInSwitch": false,
-    "emitDeclarationOnly": true,
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  // Список проектов фронтенда. Проверка типов — `tsc -b`: команда сначала
+  // пересоберёт типы бэкенда, на который ссылается tsconfig.app.json.
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
 }

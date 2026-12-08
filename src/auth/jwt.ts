@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { AccessTokenPayload, RefreshTokenPayload } from './jwt.types';
+import type { AccessTokenPayload, RefreshTokenPayload } from './jwt.types.ts';
 
 export const ACCESS_TOKEN_TTL = '15m';
 export const REFRESH_TOKEN_TTL = '30d';

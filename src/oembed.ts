@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { getSnippetByShortCode } from './db/snippets';
+import { getSnippetByShortCode } from './db/snippets.ts';
 
 /**
  * Встраивание «просто по ссылке» — как у YouTube.

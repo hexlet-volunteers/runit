@@ -1,7 +1,7 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { FastifyReply } from 'fastify';
-import { env } from '../config/env';
-import { REFRESH_TOKEN_TTL_MS } from './jwt';
+import { env } from '../config/env.ts';
+import { REFRESH_TOKEN_TTL_MS } from './jwt.ts';
 
 const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 
