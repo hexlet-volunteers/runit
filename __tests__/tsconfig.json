@@ -1,4 +1,17 @@
 {
-  "extends": "../tsconfig.test.json",
-  "include": ["**/*.test.ts", "../src/**/*.d.ts"]
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "noEmit": true,
+    // Кеш `tsc -b`. По умолчанию он ложится рядом с конфигом и после
+    // переключения на ветку без этой настройки остаётся неотслеживаемым файлом.
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.tests.tsbuildinfo"
+  },
+  // Объявления типов (*.d.ts) бэкенда включены явно: в dist/ они не попадают,
+  // и через references расширения интерфейсов до тестов не доходят. Без
+  // src/fastify.d.ts тест, читающий request.isAppPage, падает на
+  // `Property 'isAppPage' does not exist on type 'FastifyRequest'`.
+  "include": ["**/*", "../src/**/*.d.ts"],
+  "references": [{ "path": "../src" }]
 }

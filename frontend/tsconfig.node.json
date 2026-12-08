@@ -1,0 +1,12 @@
+{
+  // vite.config.ts исполняется в Node, а не в браузере, поэтому у него свой
+  // проект: без DOM и с типами Node. Пакет @types/node приходит из корневого
+  // node_modules — в зависимостях фронтенда его нет.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["vite.config.ts"]
+}

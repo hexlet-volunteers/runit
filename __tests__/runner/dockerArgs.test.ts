@@ -9,8 +9,8 @@ import type { RunLimits, RunnerLanguage } from '../../src/runner/types';
  * Полный набор лимитов. Раньше здесь не было maxFileBytes, и для языков без
  * своего переопределения аргументы получались с `--ulimit fsize=undefined` —
  * docker такой запуск отверг бы, а тест этого не замечал: проверялись другие
- * флаги. Заодно это ловит проверка типов тестов (tsconfig.test.json), которая
- * теперь идёт в CI.
+ * флаги. Заодно это ловит проверка типов тестов (__tests__/tsconfig.json),
+ * которая теперь идёт в CI.
  */
 const limits: RunLimits = {
   timeoutMs: 10_000,
