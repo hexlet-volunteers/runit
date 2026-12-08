@@ -10,6 +10,15 @@
     // Без DOM: код сервера не должен компилироваться с document и window.
     "lib": ["ES2022"],
     "types": ["node"],
+    // Код собирает tsc и запускает Node — без сборщика. NodeNext проверяет
+    // импорты по правилам Node: у относительного пути обязано быть расширение.
+    // С прежним `moduleResolution: bundler` компилятор принимал импорты без
+    // расширений, Node на них падал с ERR_MODULE_NOT_FOUND, и расширения
+    // дописывал в dist/ отдельный скрипт после сборки.
+    "module": "NodeNext",
+    // В импортах пишется имя файла, который лежит на диске: `./context.ts`.
+    // При сборке tsc заменяет расширение на `.js`.
+    "rewriteRelativeImportExtensions": true,
     "rootDir": ".",
     "outDir": "../dist",
     "sourceMap": true

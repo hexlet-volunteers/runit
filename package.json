@@ -9,7 +9,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run db:migrate && tsx watch src/server.ts",
-    "build": "tsc -b src && node bin/fix-esm-imports.mjs",
+    "build": "tsc -b src",
     "build:frontend": "cd frontend && npm ci --include=dev && npm run build && rm -rf node_modules",
     "heroku-postbuild": "npm run build && npm run build:frontend",
     "start": "node dist/server.js",

@@ -4,6 +4,9 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // Импорты разрешает сборщик (Vite), а не Node: расширения не обязательны.
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "allowJs": true,
     "noEmit": true
@@ -11,8 +14,8 @@
   "include": ["src", "vitest.setup.ts"],
   // Тип роутера tRPC импортируется прямо из исходников бэкенда. Ссылка
   // говорит компилятору, что это отдельный проект со своими опциями. Без неё
-  // 33 файла сервера попадают в программу фронтенда и проверяются с его
-  // опциями и без src/*.d.ts — 7 ошибок вида `Property 'jwt' does not exist
-  // on type 'FastifyInstance'`.
+  // файлы сервера попадают в программу фронтенда и проверяются с его опциями
+  // и без src/*.d.ts: появляются ошибки вида `Property 'jwt' does not exist
+  // on type 'FastifyInstance'` и запрет расширения `.ts` в импортах (TS5097).
   "references": [{ "path": "../src" }]
 }

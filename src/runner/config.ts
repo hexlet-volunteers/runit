@@ -1,4 +1,8 @@
-import { RUNNER_LANGUAGES, type RunLimits, type RunnerLanguage } from './types';
+import {
+  RUNNER_LANGUAGES,
+  type RunLimits,
+  type RunnerLanguage,
+} from './types.ts';
 
 // Конфигурация раннера читается отдельно от src/config/env.ts, чтобы не конфликтовать
 // с параллельной работой над auth-контуром.

@@ -4,8 +4,8 @@ import {
   LOCKOUT_DURATION_MS,
   LOCKOUT_THRESHOLD,
   secondsUntilUnlock,
-} from '../../src/auth/bruteforce';
-import type { LoginAttempt } from '../../src/db/schema/schema';
+} from '../../src/auth/bruteforce.ts';
+import type { LoginAttempt } from '../../src/db/schema/schema.ts';
 
 function makeAttempt(
   overrides: { failedCount?: number; lastFailedAt?: Date } = {},

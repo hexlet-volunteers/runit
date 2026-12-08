@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
-import { db } from './db/connection';
+import { db } from './db/connection.ts';
 
 /**
  * Health-check для оркестратора и аптайм-мониторинга (#896).

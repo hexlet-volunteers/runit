@@ -6,6 +6,10 @@
   "compilerOptions": {
     "lib": ["ES2022"],
     "types": ["node"],
+    // Vite сам собирает свой конфиг перед запуском, поэтому и здесь импорты
+    // разрешаются по правилам сборщика.
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "noEmit": true
   },
   "include": ["vite.config.ts"]

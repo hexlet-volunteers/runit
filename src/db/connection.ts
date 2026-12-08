@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
-import { env } from '../config/env';
-import * as schema from './schema/schema';
+import { env } from '../config/env.ts';
+import * as schema from './schema/schema.ts';
 
 /**
  * Подключение к PostgreSQL (#895).

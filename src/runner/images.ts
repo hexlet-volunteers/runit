@@ -1,6 +1,6 @@
-import { dockerEnv, imageTagFor, runnerConfig } from './config';
-import { type ProcessResult, runProcess } from './process';
-import type { RunnerLanguage } from './types';
+import { dockerEnv, imageTagFor, runnerConfig } from './config.ts';
+import { type ProcessResult, runProcess } from './process.ts';
+import type { RunnerLanguage } from './types.ts';
 
 /**
  * Доставка образов раннера на хост, где они исполняются.

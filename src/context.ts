@@ -2,9 +2,9 @@ import { initTRPC, TRPCError } from '@trpc/server';
 import type { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify';
 import { eq } from 'drizzle-orm';
 import { ZodError } from 'zod/v4';
-import { verifyAccessToken } from './auth/jwt';
-import { db } from './db/connection';
-import { users } from './db/schema/schema';
+import { verifyAccessToken } from './auth/jwt.ts';
+import { db } from './db/connection.ts';
+import { users } from './db/schema/schema.ts';
 
 export interface AuthenticatedUser {
   id: number;

@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { resolveCookieSecure, resolveLogLevel } from '../../src/config/env';
+import { resolveCookieSecure, resolveLogLevel } from '../../src/config/env.ts';
 
 describe('resolveCookieSecure', () => {
   test('в production Secure включён по умолчанию', () => {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { runnerConfig } from '../../src/runner/config';
-import { buildDockerArgs } from '../../src/runner/dockerArgs';
-import { LANGUAGE_SPECS, specFor } from '../../src/runner/languages';
-import type { RunLimits, RunnerLanguage } from '../../src/runner/types';
+import { runnerConfig } from '../../src/runner/config.ts';
+import { buildDockerArgs } from '../../src/runner/dockerArgs.ts';
+import { LANGUAGE_SPECS, specFor } from '../../src/runner/languages.ts';
+import type { RunLimits, RunnerLanguage } from '../../src/runner/types.ts';
 
 /**
  * Полный набор лимитов. Раньше здесь не было maxFileBytes, и для языков без

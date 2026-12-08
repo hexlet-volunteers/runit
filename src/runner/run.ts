@@ -1,12 +1,12 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { type Availability, checkDaemon, checkImage } from './availability';
-import { dockerEnv, imageTagFor, runnerConfig } from './config';
-import { buildDockerArgs } from './dockerArgs';
-import { specFor } from './languages';
-import { type ProcessResult, runProcess } from './process';
-import { tryAcquire } from './slots';
-import type { RunLimits, RunnerLanguage, RunOutput } from './types';
+import { type Availability, checkDaemon, checkImage } from './availability.ts';
+import { dockerEnv, imageTagFor, runnerConfig } from './config.ts';
+import { buildDockerArgs } from './dockerArgs.ts';
+import { specFor } from './languages.ts';
+import { type ProcessResult, runProcess } from './process.ts';
+import { tryAcquire } from './slots.ts';
+import type { RunLimits, RunnerLanguage, RunOutput } from './types.ts';
 
 export interface RunParams {
   language: RunnerLanguage;

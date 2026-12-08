@@ -1,14 +1,14 @@
 import { faker } from '@faker-js/faker';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod/v4';
-import { generateUniqSlug } from '../utils/generate-uniq-slug';
-import { db } from './connection';
+import { generateUniqSlug } from '../utils/generate-uniq-slug.ts';
+import { db } from './connection.ts';
 import {
   type NewSnippet,
   type Snippet,
   snippets,
   users,
-} from './schema/schema';
+} from './schema/schema.ts';
 
 /** Уровни доступа к сниппету. */
 export const VISIBILITIES = ['private', 'link', 'public'] as const;

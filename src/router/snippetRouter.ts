@@ -5,7 +5,7 @@ import {
   protectedProcedure,
   publicProcedure,
   router,
-} from '../context';
+} from '../context.ts';
 import {
   createSnippet,
   createSnippetSchema,
@@ -27,7 +27,7 @@ import {
   setVisibilitySchema,
   updateSnippet,
   updateSnippetSchema,
-} from '../db/snippets';
+} from '../db/snippets.ts';
 
 /**
  * Проверка владения перед изменением сниппета (#792, #346).

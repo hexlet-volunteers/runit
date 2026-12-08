@@ -1,10 +1,10 @@
 import { z } from 'zod/v4';
-import { checkDaemon } from './availability';
-import { runnerConfig } from './config';
-import { RUNNER_LANGUAGES } from './types';
+import { checkDaemon } from './availability.ts';
+import { runnerConfig } from './config.ts';
+import { RUNNER_LANGUAGES } from './types.ts';
 
-export { runCode, sweepOrphans } from './run';
-export type { RunnerLanguage, RunOutput, RunStatus } from './types';
+export { runCode, sweepOrphans } from './run.ts';
+export type { RunnerLanguage, RunOutput, RunStatus } from './types.ts';
 
 // Лимиты здесь — первая линия защиты: до mkdtemp и docker дело не доходит,
 // tRPC отвечает 400.

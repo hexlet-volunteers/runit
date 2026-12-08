@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { looksLikeDaemonProblem } from '../../src/runner/availability';
+import { looksLikeDaemonProblem } from '../../src/runner/availability.ts';
 
 /**
  * Разбор ошибок docker при проверке образа.

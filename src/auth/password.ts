@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { z } from 'zod/v4';
-import { commonPasswords } from './common-passwords';
+import { commonPasswords } from './common-passwords.ts';
 
 /**
  * Пароли: хеширование и проверка политики.

@@ -4,7 +4,7 @@ import {
   isPasswordReused,
   validatePasswordPolicy,
   verifyPassword,
-} from '../../src/auth/password';
+} from '../../src/auth/password.ts';
 
 describe('validatePasswordPolicy', () => {
   test('отклоняет пароль короче 8 символов', () => {

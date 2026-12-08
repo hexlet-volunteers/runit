@@ -1,6 +1,6 @@
-import { cleanupStaleLoginAttempts } from '../db/auth';
-import type { LoginAttempt } from '../db/schema/schema';
-import { parsePositiveNumber } from '../utils/parse-positive-number';
+import { cleanupStaleLoginAttempts } from '../db/auth.ts';
+import type { LoginAttempt } from '../db/schema/schema.ts';
+import { parsePositiveNumber } from '../utils/parse-positive-number.ts';
 
 /**
  * Анти-брутфорс на вход (#858) — фиксированная блокировка, без роста задержки:

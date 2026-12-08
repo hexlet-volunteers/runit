@@ -4,20 +4,20 @@ import {
 } from '@trpc/server/adapters/fastify';
 import { fastify } from 'fastify';
 
-import { startLoginAttemptCleanup } from './auth/bruteforce';
-import { registerAuthPlugins } from './auth/plugins';
-import { env } from './config/env';
-import { createContext } from './context';
-import { runMigrations } from './db/connection';
-import { registerHealthRoute } from './health';
-import { registerMonitoring, reportError, sanitizeUrl } from './monitoring';
-import { registerOembedRoutes } from './oembed';
-import { type AppRouter, appRouter } from './router/index';
-import { runnerConfig } from './runner/config';
-import { prefetchImages } from './runner/images';
-import { sweepOrphans } from './runner/run';
-import { registerSecurity } from './security';
-import { registerStaticSite } from './staticSite';
+import { startLoginAttemptCleanup } from './auth/bruteforce.ts';
+import { registerAuthPlugins } from './auth/plugins.ts';
+import { env } from './config/env.ts';
+import { createContext } from './context.ts';
+import { runMigrations } from './db/connection.ts';
+import { registerHealthRoute } from './health.ts';
+import { registerMonitoring, reportError, sanitizeUrl } from './monitoring.ts';
+import { registerOembedRoutes } from './oembed.ts';
+import { type AppRouter, appRouter } from './router/index.ts';
+import { runnerConfig } from './runner/config.ts';
+import { prefetchImages } from './runner/images.ts';
+import { sweepOrphans } from './runner/run.ts';
+import { registerSecurity } from './security.ts';
+import { registerStaticSite } from './staticSite.ts';
 
 const getApp = async () => {
   try {

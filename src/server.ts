@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import type { FastifyInstance } from 'fastify';
-import { env } from './config/env';
-import getApp from './index';
+import { env } from './config/env.ts';
+import getApp from './index.ts';
 
 const app: FastifyInstance = await getApp();
 

@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { checkDaemon } from './availability';
-import { dockerEnv, imageTagFor, runnerConfig } from './config';
-import { LANGUAGE_SPECS } from './languages';
-import { RUNNER_LANGUAGES, type RunnerLanguage } from './types';
+import { checkDaemon } from './availability.ts';
+import { dockerEnv, imageTagFor, runnerConfig } from './config.ts';
+import { LANGUAGE_SPECS } from './languages.ts';
+import { RUNNER_LANGUAGES, type RunnerLanguage } from './types.ts';
 
 // CLI сборки образов раннера: npm run runner:build-images [язык ...]
 // Теги берутся из того же источника, что и у раннера (config/languages),
