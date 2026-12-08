@@ -13,7 +13,7 @@ import {
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import MonacoEditor, { type OnMount } from '@monaco-editor/react';
 
 import { useTRPCClient } from '../../../shared/api';
@@ -142,13 +142,14 @@ export default function EditorPage() {
   });
 
   /** Загрузка владельца сниппета для подписи в ShareModal. */
+  const ownerId = snippetQuery.data?.userId;
   const ownerQuery = useQuery({
-    queryKey: ['v2-editor-owner', snippetQuery.data?.userId],
-    // Колонка user_id в схеме не помечена notNull, поэтому тип поля —
-    // number | null. Запрос включён только при userId != null (см. enabled
-    // ниже), так что сюда приходит число.
-    queryFn: () => useUserById(trpc, snippetQuery.data!.userId as number),
-    enabled: snippetQuery.data?.userId != null,
+    queryKey: ['v2-editor-owner', ownerId],
+    // Колонка user_id в схеме не помечена notNull, поэтому у сниппета может
+    // не быть владельца. skipToken вместо `enabled`: с `enabled` условие и
+    // queryFn связаны только на словах, и число приходилось обещать
+    // компилятору через `as number`. Здесь тип сужает сама проверка.
+    queryFn: ownerId == null ? skipToken : () => useUserById(trpc, ownerId),
   });
 
   /** Генерация имени для нового черновика (только для новых сниппетов). */

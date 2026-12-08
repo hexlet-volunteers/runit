@@ -26,7 +26,6 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b",
     "lint": "eslint --ext .jsx,.js,.tsx,.ts ./",
     "lint:fix": "eslint --ext .jsx,.js,.tsx,.ts ./ --fix"
   },

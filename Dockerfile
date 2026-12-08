@@ -24,10 +24,12 @@ COPY package.json package-lock.json ./
 # npm ci нужен полный (в т.ч. dev): tsc и drizzle-kit — devDependencies.
 RUN npm ci
 
-# Конфиг бэкенда лежит в src/tsconfig.json и наследует общие опции из
-# tsconfig.base.json. Корневой tsconfig.json здесь не нужен: это список
-# проектов для редактора и `tsc -b`, сборка обращается к src напрямую.
-COPY tsconfig.base.json ./
+# Конфиг бэкенда лежит в src/tsconfig.json и наследует опции по цепочке:
+# tsconfig.base.node.json (окружение Node) → tsconfig.base.json (общие). Без
+# любого из двух файлов `tsc` падает на `extends`. Корневой tsconfig.json здесь
+# не нужен: это список проектов для редактора и `tsc -b`, сборка обращается к
+# src напрямую.
+COPY tsconfig.base.json tsconfig.base.node.json ./
 COPY src ./src
 
 # Сборка — один `tsc`. Расширения в импортах стоят в исходниках (`./x.ts`), и
