@@ -35,6 +35,7 @@ import {
   storeRefreshToken,
 } from '../db/auth.ts';
 import { createUser, updateUserPasswordHash } from '../db/users.ts';
+import { asConflict } from './conflict.ts';
 
 const registerInputSchema = z.object({
   username: z.string().min(3).max(20),
@@ -130,23 +131,7 @@ export const authRouter = router({
           consentVersion: input.consentVersion,
         });
       } catch (error) {
-        /**
-         * Занятое имя ловится здесь, а не отдельным запросом «есть ли такой
-         * username»: между проверкой и вставкой успевает вклиниться другая
-         * регистрация, а UNIQUE в схеме — единственная надёжная защита.
-         * Без этой ветки конфликт уезжал наружу как 500, и форма показывала
-         * пользователю «внутренняя ошибка» вместо «имя занято».
-         */
-        const message = error instanceof Error ? error.message : '';
-        if (message.includes('already exists')) {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: message.includes('Username')
-              ? 'Это имя уже занято'
-              : 'Этот email уже занят',
-          });
-        }
-        throw error;
+        throw asConflict(error);
       }
 
       await addPasswordHistoryEntry(user.id, passwordHash);

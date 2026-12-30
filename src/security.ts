@@ -37,9 +37,22 @@ const LIMITS = {
   authPerMinute: parsePositiveNumber(process.env.RATE_LIMIT_AUTH, 10),
 };
 
-const isRunnerRun = (url: string): boolean =>
-  url.startsWith('/trpc/runner.run');
-const isOembed = (url: string): boolean => url.startsWith('/oembed');
+/**
+ * Процедура tRPC, которую вызывает запрос, или null.
+ *
+ * Берётся из маршрута, а не из request.url. Пока адрес сравнивался строкой,
+ * проверки обходились его написанием: `/TRPC/auth.login` не подпадал под лимит
+ * вовсе, `/trpc/auth%2Elogin` — под общий вместо строгого, хотя роутер приводил
+ * оба к той же процедуре. Здесь имя уже разобрано роутером, и tRPC получит
+ * ровно его.
+ *
+ * Одно имя на запрос гарантирует allowBatching: false в index.ts.
+ */
+const procedureOf = (request: FastifyRequest): string | null => {
+  if (!request.routeOptions.url?.startsWith('/trpc/')) return null;
+  return (request.params as { path?: string }).path ?? null;
+};
+
 /**
  * Процедуры, где угадывают пароль: вход, регистрация, смена пароля.
  * users.createUser и users.getUserByEmail оставлены в списке: они стали
@@ -52,12 +65,39 @@ const isOembed = (url: string): boolean => url.startsWith('/oembed');
  * показывало вошедшего пользователя гостем. Эти процедуры требуют живой
  * сессии, подбирать в них нечего — им хватает общего лимита.
  */
-const isAuth = (url: string): boolean =>
-  url.startsWith('/trpc/auth.login') ||
-  url.startsWith('/trpc/auth.register') ||
-  url.startsWith('/trpc/auth.changePassword') ||
-  url.startsWith('/trpc/users.createUser') ||
-  url.startsWith('/trpc/users.getUserByEmail');
+const AUTH_PROCEDURES = new Set([
+  'auth.login',
+  'auth.register',
+  'auth.changePassword',
+  'users.createUser',
+  'users.getUserByEmail',
+]);
+
+const BACKEND_ROUTES = ['/trpc', '/oembed', '/s/'];
+
+/**
+ * Что вообще считается запросом к бэкенду.
+ *
+ * Нужно с тех пор, как на PaaS интерфейс раздаёт сам Fastify (staticSite.ts):
+ * лимит применим к работе, за которой стоит база или docker, а не к файлам
+ * страницы. Одна загрузка редактора — это десятки запросов (Monaco приезжает
+ * чанками), и под общим лимитом 300/мин вторая-третья перезагрузка отдавала бы
+ * 429 вместо приложения. В docker-схеме этой развилки не было: до бэкенда
+ * доходило только то, что Caddy ему проксировал.
+ *
+ * `/s/` здесь есть намеренно, хотя людям по этому пути уходит статика: ботам
+ * там отдаётся HTML с метатегами, а он ходит в базу.
+ */
+const isBackendRequest = (request: FastifyRequest): boolean => {
+  const route = request.routeOptions.url;
+  if (route && BACKEND_ROUTES.some((prefix) => route.startsWith(prefix))) {
+    return true;
+  }
+  // Маршрут не найден или это раздача файлов: смотрим на сам адрес. Регистр
+  // роутер не различает, поэтому и здесь он не важен.
+  const url = request.url.toLowerCase();
+  return BACKEND_ROUTES.some((prefix) => url.startsWith(prefix));
+};
 
 /**
  * Что не проверяется на CSRF и почему.
@@ -76,27 +116,27 @@ const isAuth = (url: string): boolean =>
  * Все остальные мутации меняют данные аккаунта, требуют сессии — а значит, у
  * клиента уже есть выданный вместе с ней токен.
  */
-/**
- * Что вообще считается запросом к бэкенду.
- *
- * Нужно с тех пор, как на PaaS интерфейс раздаёт сам Fastify (staticSite.ts):
- * лимит применим к работе, за которой стоит база или docker, а не к файлам
- * страницы. Одна загрузка редактора — это десятки запросов (Monaco приезжает
- * чанками), и под общим лимитом 300/мин вторая-третья перезагрузка отдавала бы
- * 429 вместо приложения. В docker-схеме этой развилки не было: до бэкенда
- * доходило только то, что Caddy ему проксировал.
- *
- * `/s/` здесь есть намеренно, хотя людям по этому пути уходит статика: ботам
- * там отдаётся HTML с метатегами, а он ходит в базу.
- */
-const isBackendPath = (url: string): boolean =>
-  url.startsWith('/trpc') || url.startsWith('/oembed') || url.startsWith('/s/');
+const CSRF_EXEMPT_PROCEDURES = new Set([
+  'auth.login',
+  'auth.register',
+  'auth.refresh',
+  'runner.run',
+]);
 
-const isCsrfExempt = (url: string): boolean =>
-  url.startsWith('/trpc/auth.login') ||
-  url.startsWith('/trpc/auth.register') ||
-  url.startsWith('/trpc/auth.refresh') ||
-  isRunnerRun(url);
+/** Какой лимит действует на запрос. Имя входит в ключ счётчика. */
+const limitOf = (request: FastifyRequest): { name: string; max: number } => {
+  const procedure = procedureOf(request);
+  if (procedure === 'runner.run') {
+    return { name: 'runner', max: LIMITS.runnerPerMinute };
+  }
+  if (procedure && AUTH_PROCEDURES.has(procedure)) {
+    return { name: 'auth', max: LIMITS.authPerMinute };
+  }
+  if (request.routeOptions.url === '/oembed') {
+    return { name: 'oembed', max: LIMITS.oembedPerMinute };
+  }
+  return { name: 'api', max: LIMITS.apiPerMinute };
+};
 
 export async function registerSecurity(server: FastifyInstance): Promise<void> {
   await server.register(cors, {
@@ -157,7 +197,10 @@ export async function registerSecurity(server: FastifyInstance): Promise<void> {
       request.cookies?.accessToken != null ||
       request.cookies?.refreshToken != null;
 
-    if (request.method !== 'POST' || !hasSession || isCsrfExempt(request.url)) {
+    const procedure = procedureOf(request);
+    const isExempt = procedure != null && CSRF_EXEMPT_PROCEDURES.has(procedure);
+
+    if (request.method !== 'POST' || !hasSession || isExempt) {
       done();
       return;
     }
@@ -168,19 +211,13 @@ export async function registerSecurity(server: FastifyInstance): Promise<void> {
   await server.register(rateLimit, {
     global: true,
     // Разные лимиты по маршрутам: tRPC ходит одним путём /trpc/<процедура>,
-    // поэтому имя процедуры видно в URL и отдельный контекст не нужен.
-    max: (request: FastifyRequest) => {
-      const url = request.url;
-      if (isRunnerRun(url)) return LIMITS.runnerPerMinute;
-      if (isAuth(url)) return LIMITS.authPerMinute;
-      if (isOembed(url)) return LIMITS.oembedPerMinute;
-      return LIMITS.apiPerMinute;
-    },
+    // поэтому отдельный контекст не нужен — см. limitOf.
+    max: (request: FastifyRequest) => limitOf(request).max,
     timeWindow: '1 minute',
     // Health-check не должен получать 429: иначе оркестратор решит, что
     // приложение умерло, и начнёт перезапускать живой инстанс. Заодно из-под
-    // лимита выведены файлы интерфейса — см. isBackendPath.
-    allowList: (request: FastifyRequest) => !isBackendPath(request.url),
+    // лимита выведены файлы интерфейса — см. isBackendRequest.
+    allowList: (request: FastifyRequest) => !isBackendRequest(request),
     /**
      * Ключ — адрес клиента по версии fastify (см. trustProxy в index.ts).
      *
@@ -193,8 +230,13 @@ export async function registerSecurity(server: FastifyInstance): Promise<void> {
      *
      * request.ip учитывает заголовок, только если запрос пришёл от прокси из
      * переменной TRUST_PROXY.
+     *
+     * Имя лимита в ключе разделяет счётчики. С общим счётчиком обычные запросы
+     * расходовали строгие лимиты: десяток запросов при работе в редакторе — и
+     * вход или запуск кода отвечал 429 с первой же попытки.
      */
-    keyGenerator: (request: FastifyRequest) => request.ip,
+    keyGenerator: (request: FastifyRequest) =>
+      `${limitOf(request).name}:${request.ip}`,
     errorResponseBuilder: (_request, context) => ({
       statusCode: 429,
       error: 'Too Many Requests',

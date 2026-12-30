@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { notifications } from '@mantine/notifications';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   SESSION_EXPIRED_EVENT,
   setCsrfToken,
@@ -38,6 +39,7 @@ import type { SessionUser } from '../../entities/user';
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const trpc = useTRPCClient();
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<SessionUser | null>(null);
   /**
    * До ответа auth.me неизвестно, вошёл ли пользователь. Страницы, закрытые от
@@ -96,6 +98,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const userRef = useRef<SessionUser | null>(null);
   userRef.current = user;
 
+  /**
+   * Кеш запросов принадлежит тому, кто его загрузил: ключи вроде «мои сниппеты»
+   * не содержат id пользователя. Без очистки следующий вошедший в той же вкладке
+   * видел чужой список, включая приватные сниппеты.
+   *
+   * Истёкшая сессия кеш не чистит: человек, скорее всего, войдёт обратно под
+   * собой, и страница не должна терять то, что он на ней делал. Поэтому здесь
+   * сравнение с последним вошедшим, а не с текущим.
+   */
+  const lastUserIdRef = useRef<number | null>(null);
+  if (user) lastUserIdRef.current = user.id;
+
+  const signIn = useCallback(
+    (nextUser: SessionUser, csrfToken: string) => {
+      const lastUserId = lastUserIdRef.current;
+      if (lastUserId != null && lastUserId !== nextUser.id) queryClient.clear();
+      setCsrfToken(csrfToken);
+      setUser(nextUser);
+      return nextUser;
+    },
+    [queryClient],
+  );
+
   useEffect(() => {
     const onExpired = () => {
       // Гость и так гость: сообщать ему о «истёкшей сессии» незачем.
@@ -115,11 +140,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const result = await loginRequest(trpc, email, password);
-      setCsrfToken(result.csrfToken);
-      setUser(result.user);
-      return result.user;
+      return signIn(result.user, result.csrfToken);
     },
-    [trpc],
+    [trpc, signIn],
   );
 
   const register = useCallback(
@@ -133,11 +156,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // текста версия осталась бы прежней (#866).
         consentVersion: CONSENT_VERSION,
       });
-      setCsrfToken(result.csrfToken);
-      setUser(result.user);
-      return result.user;
+      return signIn(result.user, result.csrfToken);
     },
-    [trpc],
+    [trpc, signIn],
   );
 
   const logout = useCallback(async () => {
@@ -148,8 +169,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // остаётся «вошедшим», хотя пользователь нажал «Выйти».
       setCsrfToken(null);
       setUser(null);
+      queryClient.clear();
     }
-  }, [trpc]);
+  }, [trpc, queryClient]);
 
   const value = useMemo(
     () => ({ user, isGuest: !user, isLoading, login, register, logout }),

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Alert,
   Box,
@@ -33,12 +33,13 @@ import {
   SAVE_STATUS_META,
 } from '../lib/constants';
 import { useSnippetSave } from '../model';
+import { waitForPendingSaves } from '../model/pendingSaves';
 import useSaveHotkey from '../model/useSaveHotkey';
 import EditorHeader from './EditorHeader';
 import EditorSidebar from './EditorSidebar';
 import EditorStatusBar from './EditorStatusBar';
 import {
-  getSnippetById,
+  openSnippet,
   generateSnippetName,
   createSnippet,
   toSnippetLanguage,
@@ -53,6 +54,9 @@ import { useAuthModal } from '../../../features/auth';
 export default function EditorPage() {
   const { id } = useParams();
   const snippetId = id ? Number(id) : null;
+  // Короткий код из ссылки: по нему открывается чужой сниппет «по ссылке».
+  const [searchParams] = useSearchParams();
+  const shortCode = searchParams.get('code');
   const trpc = useTRPCClient();
   const navigate = useNavigate();
   const auth = useAuthModal();
@@ -128,15 +132,35 @@ export default function EditorPage() {
   useEffect(() => {
     if (isMobile && (running || runKey > 0)) setMobilePane('output');
   }, [isMobile, running, runKey]);
-  const initializedFor = useRef<string>('');
+
+  /**
+   * Id сниппета, содержимое которого сейчас в редакторе. Состояние, а не ref:
+   * от него зависит, что показать — редактор или загрузку.
+   */
+  const [openedId, setOpenedId] = useState<number | null>(null);
+  const draftNamed = useRef(false);
 
   // --- Данные -------------------------------------------------------------
   /** Загрузка сниппета по ID (только для существующих). */
   const snippetQuery = useQuery({
-    queryKey: ['v2-editor-snippet', snippetId],
-    queryFn: () => getSnippetById(trpc, snippetId as number),
+    queryKey: ['v2-editor-snippet', snippetId, shortCode],
+    queryFn: async () => {
+      // Последнее сохранение могло уйти при закрытии редактора и ещё не
+      // закончиться — иначе прочитали бы код, который вот-вот устареет.
+      await waitForPendingSaves(snippetId as number);
+      return openSnippet(trpc, snippetId as number, shortCode);
+    },
     enabled: snippetId != null,
     retry: false,
+    /**
+     * Ответ нужен один раз — заполнить редактор. Копия из кеша для этого не
+     * годится: она старше сохранённого, и первая же правка записывала её поверх
+     * нового кода. А фоновые запросы не нужны вовсе: свежий ответ всё равно не
+     * применяется к открытому редактору.
+     */
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   /** Загрузка владельца сниппета для подписи в ShareModal. */
@@ -183,7 +207,16 @@ export default function EditorPage() {
     createdHereRef,
   } = useSnippetSave(snippetId, nameRef, codeRef, languageRef, {
     readOnly: isForeign,
+    ready: openedId === snippetId,
   });
+
+  /**
+   * Содержимое на месте. createdHereRef — для кадра сразу после создания
+   * черновика: id уже новый, а openedId ещё нет. Экран загрузки в этот момент
+   * размонтировал бы Monaco вместе с курсором, историей правок и текстом,
+   * набранным за время запроса.
+   */
+  const isOpened = openedId === snippetId || createdHereRef.current;
 
   /** Создаёт свою копию открытого чужого сниппета и открывает её в редакторе. */
   const [forking, setForking] = useState(false);
@@ -202,7 +235,6 @@ export default function EditorPage() {
         language: toSnippetLanguage(languageRef.current),
         visibility: 'private',
       });
-      initializedFor.current = `id:${created.id}`;
       navigate(`/editor/${created.id}`, { replace: false });
     } catch {
       notifications.show({
@@ -214,44 +246,51 @@ export default function EditorPage() {
     }
   };
 
-  /** Инициализация стейта редактора при загрузке существующего сниппета. */
+  /**
+   * Сниппет только что создан из этого же редактора: в состоянии уже лежит то,
+   * что человек набрал, и оно новее серверной копии. Заполнять его ответом
+   * сервера нельзя — затёрлись бы символы, набранные за время запроса.
+   */
   useEffect(() => {
-    if (
-      snippetId != null &&
-      snippetQuery.data &&
-      initializedFor.current !== `id:${snippetId}`
-    ) {
-      initializedFor.current = `id:${snippetId}`;
-      /**
-       * Сниппет только что создан из этого же редактора: в состоянии уже лежит
-       * то, что человек набрал, и оно новее серверной копии. Пока этой проверки
-       * не было, символы, набранные за время запроса на создание, затирались
-       * ответом сервера — правка исчезала на глазах.
-       */
-      if (createdHereRef.current) {
-        createdHereRef.current = false;
-        setSlug(snippetQuery.data.slug);
-        return;
-      }
-      setName(snippetQuery.data.name);
-      setCode(snippetQuery.data.code);
-      setLanguage(snippetQuery.data.language ?? 'javascript');
-      setSlug(snippetQuery.data.slug);
-      setSaveStatus('saved');
-    }
-  }, [snippetId, snippetQuery.data, createdHereRef, setSlug, setSaveStatus]);
+    if (snippetId == null || !createdHereRef.current) return;
+    createdHereRef.current = false;
+    setOpenedId(snippetId);
+  }, [snippetId, createdHereRef]);
+
+  /** Заполнение редактора при открытии существующего сниппета. */
+  const loaded = snippetQuery.isFetchedAfterMount
+    ? snippetQuery.data
+    : undefined;
+  useEffect(() => {
+    if (snippetId == null || isOpened || !loaded || snippetQuery.isError)
+      return;
+    setName(loaded.name);
+    setCode(loaded.code);
+    setLanguage(loaded.language ?? 'javascript');
+    setSlug(loaded.slug);
+    setSaveStatus('saved');
+    setOpenedId(snippetId);
+  }, [
+    snippetId,
+    isOpened,
+    loaded,
+    snippetQuery.isError,
+    setSlug,
+    setSaveStatus,
+  ]);
 
   /** Установка имени из сгенерированного draft-имени для нового сниппета. */
   useEffect(() => {
     if (
       snippetId == null &&
+      openedId == null &&
       draftNameQuery.data &&
-      initializedFor.current === ''
+      !draftNamed.current
     ) {
-      initializedFor.current = 'draft';
+      draftNamed.current = true;
       setName(draftNameQuery.data.name);
     }
-  }, [snippetId, draftNameQuery.data]);
+  }, [snippetId, openedId, draftNameQuery.data]);
 
   /**
    * Ctrl/Cmd+S за пределами редактора: имя сниппета, консоль, вкладка «Ввод».
@@ -290,15 +329,14 @@ export default function EditorPage() {
   };
 
   // --- Ранние состояния ---------------------------------------------------
-  if (snippetId != null && snippetQuery.isLoading) {
-    return (
-      <Center h="100vh">
-        <Loader />
-      </Center>
-    );
-  }
-
-  if (snippetId != null && snippetQuery.isError) {
+  // Только до открытия: сбой запроса, который случился позже, не повод убирать с
+  // экрана редактор вместе с несохранённым кодом.
+  if (
+    snippetId != null &&
+    !isOpened &&
+    snippetQuery.isError &&
+    !snippetQuery.isFetching
+  ) {
     return (
       <Center h="100vh">
         <Stack align="center" gap="sm">
@@ -309,6 +347,14 @@ export default function EditorPage() {
             К моим сниппетам
           </Button>
         </Stack>
+      </Center>
+    );
+  }
+
+  if (snippetId != null && !isOpened) {
+    return (
+      <Center h="100vh">
+        <Loader />
       </Center>
     );
   }

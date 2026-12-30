@@ -188,6 +188,26 @@ describe('регистрация, вход и сессия', () => {
     expect(response.statusCode).toBe(403);
   });
 
+  /**
+   * Исключения из проверки CSRF определялись по началу адреса, и мутация за
+   * auth.login в пакетном запросе проходила без токена.
+   */
+  test.each([
+    '/trpc/auth.login,snippets.createSnippet?batch=1',
+    '/trpc/auth.login,snippets.createSnippet',
+    '/TRPC/snippets.createSnippet',
+  ])('без CSRF-токена не проходит и %s', async (url) => {
+    const snippet = { name: 'bypass', code: 'x', language: 'javascript' };
+    const response = await app.inject({
+      method: 'POST',
+      url,
+      headers: { cookie: cookieHeader() },
+      payload: url.includes('batch') ? { 0: {}, 1: snippet } : snippet,
+    });
+
+    expect(response.statusCode).toBe(403);
+  });
+
   test('мутация с CSRF-токеном проходит и присваивает владельца по сессии', async () => {
     const response = await app.inject({
       method: 'POST',
@@ -201,6 +221,49 @@ describe('регистрация, вход и сессия', () => {
     expect(snippet.userId).toBe(1);
     // По умолчанию приватный: публикация — осознанное действие автора.
     expect(snippet.visibility).toBe('private');
+  });
+
+  /**
+   * Access-токен истекает через 15 минут, и cookie пропадает раньше refresh.
+   * Ответ «не найден» клиент продлевать не станет — владелец видел «Сниппет не
+   * найден» на своём же сниппете и терял несохранённый код.
+   */
+  describe('приватный сниппет с истёкшим access-токеном', () => {
+    let snippetId: number;
+
+    const openSnippet = async (id: number, cookie?: string) => {
+      const response = await app.inject({
+        method: 'GET',
+        url: `/trpc/snippets.getSnippetById?input=${id}`,
+        headers: cookie ? { cookie } : {},
+      });
+      return response.json().error?.data.code ?? 'OK';
+    };
+
+    beforeAll(async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/trpc/snippets.createSnippet',
+        headers: { cookie: cookieHeader(), 'csrf-token': csrfToken },
+        payload: { name: 'expired', code: 'x', language: 'javascript' },
+      });
+      snippetId = response.json().result.data.id;
+    });
+
+    test('владельцу предлагается продлить сессию', async () => {
+      const onlyRefresh = `refreshToken=${jar.get('refreshToken')}`;
+
+      expect(await openSnippet(snippetId, cookieHeader())).toBe('OK');
+      expect(await openSnippet(snippetId, onlyRefresh)).toBe('UNAUTHORIZED');
+    });
+
+    test('ответ не выдаёт, существует ли сниппет', async () => {
+      const onlyRefresh = `refreshToken=${jar.get('refreshToken')}`;
+
+      expect(await openSnippet(999_999, onlyRefresh)).toBe('UNAUTHORIZED');
+      expect(await openSnippet(snippetId)).toBe('NOT_FOUND');
+      expect(await openSnippet(999_999)).toBe('NOT_FOUND');
+    });
   });
 
   /**

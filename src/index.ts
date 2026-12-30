@@ -130,6 +130,13 @@ const getApp = async () => {
       trpcOptions: {
         router: appRouter,
         createContext,
+        /**
+         * Пакетные запросы (`/trpc/a,b?batch=1`) выключены: лимиты и проверка
+         * CSRF действуют на запрос целиком. В пакете десяток попыток входа
+         * считался бы за одну, а мутация рядом с auth.login проходила бы без
+         * CSRF-токена. Наш фронтенд пакетами не пользуется (httpLink).
+         */
+        allowBatching: false,
         onError({ path, error, req }) {
           reportError(error, { where: `trpc:${path}`, requestId: req.id });
         },

@@ -22,7 +22,12 @@ import { editorColors, langMeta } from '../../../shared/theme';
 import { useSession } from '../../../entities/user';
 import { useAuthModal } from '../../../features/auth';
 import { AppHeader } from '../../../widgets/header';
-import { embedCodeFor, initialsOf, snippetUrl } from '../../../shared/lib';
+import {
+  editorPath,
+  embedCodeFor,
+  initialsOf,
+  snippetUrl,
+} from '../../../shared/lib';
 import { AppFooter } from '../../../widgets/footer';
 import CodeCard from './CodeCard';
 import NotFoundState from './NotFoundState';
@@ -198,9 +203,7 @@ export default function SharePage() {
                     )}
                   </CopyButton>
                   <Button
-                    onClick={() =>
-                      navigate(`/editor/${(snippet as Snippet).id}`)
-                    }
+                    onClick={() => navigate(editorPath(snippet as Snippet))}
                   >
                     Открыть в редакторе
                   </Button>
@@ -235,9 +238,7 @@ export default function SharePage() {
 
             <CodeCard
               snippet={snippet as Snippet}
-              onOpenEditor={() =>
-                navigate(`/editor/${(snippet as Snippet).id}`)
-              }
+              onOpenEditor={() => navigate(editorPath(snippet as Snippet))}
             />
 
             {/* Встраивание */}

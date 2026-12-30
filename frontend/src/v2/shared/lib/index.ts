@@ -3,6 +3,7 @@ export { initialsOf } from './initialsOf';
 export { copyToClipboard } from './clipboard';
 export { highlightJs, CODE_FONT } from './highlightJs';
 export {
+  editorPath,
   publicBaseUrl,
   snippetPath,
   snippetUrl,
