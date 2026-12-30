@@ -71,10 +71,19 @@ export const snippetRouter = router({
     .input(getSnippetByIdSchema)
     .query(async ({ input, ctx }) => {
       const snippet = await getSnippetById(input);
-      const notFound = new TRPCError({
-        code: 'NOT_FOUND',
-        message: 'Snippet not found',
-      });
+      /**
+       * Access-токен живёт 15 минут, и после паузы владелец приходит сюда без
+       * него. Ответ «не найден» клиент продлевать не станет: человек видел
+       * «Сниппет не найден» на своём же сниппете. Поэтому при живой
+       * refresh-cookie просим сначала продлить сессию.
+       *
+       * Ответ одинаков для приватного и несуществующего сниппета — иначе по
+       * разнице кодов было бы видно, какие id заняты.
+       */
+      const canRefresh = !ctx.user && Boolean(ctx.req.cookies?.refreshToken);
+      const notFound = canRefresh
+        ? new TRPCError({ code: 'UNAUTHORIZED' })
+        : new TRPCError({ code: 'NOT_FOUND', message: 'Snippet not found' });
 
       if (!snippet) {
         throw notFound;
