@@ -1,0 +1,58 @@
+name: Проверки релизного PR
+
+# Релизный PR создаёт бот встроенным GITHUB_TOKEN, а такие PR проверок сами не
+# запускают. Поэтому release-please.yml запускает этот workflow на ветке релиза.
+#
+# Одного запуска мало: проверки из workflow_dispatch GitHub не показывает в PR и
+# не засчитывает как обязательные, даже если они прошли на том же коммите. Статусы
+# коммита он засчитывает, поэтому итог каждой проверки публикуем статусом с тем
+# же именем.
+#
+# Отдельный файл, а не job в pull-request.yml: тот вызывается и при выпуске, с
+# правами только на чтение. Job с `statuses: write` внутри него сделал бы вызов
+# недействительным, и выпуск не запустился бы вовсе.
+on:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Проверки
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pull-request.yml
+
+  report:
+    name: Статусы для PR
+    needs: checks
+    # И при падении тоже: красный статус в PR понятнее вечного «ожидается».
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ github.run_id }}
+      SHA: ${{ github.sha }}
+      PREFIX: 'Проверки / '
+    steps:
+      - name: Опубликовать итог каждой проверки
+        # Имена берём из самого прогона: переименуют job — список не разойдётся.
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name | startswith(env.PREFIX))
+                  | [(.name | ltrimstr(env.PREFIX)), .conclusion, .html_url] | @tsv' > jobs.tsv
+
+          if [ ! -s jobs.tsv ]; then
+            echo "::error::в прогоне $RUN_ID нет ни одной проверки"
+            exit 1
+          fi
+
+          while IFS=$'\t' read -r name conclusion url; do
+            state=failure
+            if [ "$conclusion" = success ]; then state=success; fi
+            echo "$state — $name"
+            gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+              -f state="$state" -f context="$name" -f target_url="$url" \
+              -f description="Прогон на ветке релиза: $conclusion"
+          done < jobs.tsv
