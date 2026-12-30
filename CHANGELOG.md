@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.14](https://github.com/hexlet-volunteers/runit/compare/v0.2.13...v0.2.14) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ci:** засчитывать проверки релизного PR ([#1034](https://github.com/hexlet-volunteers/runit/issues/1034)) ([d3b57b7](https://github.com/hexlet-volunteers/runit/commit/d3b57b7c8e42783dc37102f6c4717c43aa80e0f3))
+* **ci:** проверять релизы до выпуска и обновить уязвимые dev-зависимости ([#1031](https://github.com/hexlet-volunteers/runit/issues/1031)) ([e7f4ce5](https://github.com/hexlet-volunteers/runit/commit/e7f4ce5c12edea2e18bc0b53f608b8a4582c3667))
+* **frontend:** не терять правки в редакторе сниппета ([#1027](https://github.com/hexlet-volunteers/runit/issues/1027)) ([8f5c4e7](https://github.com/hexlet-volunteers/runit/commit/8f5c4e7305e8b40920c87b7ea79f212c93408ca3))
+* **frontend:** открывать чужие сниппеты «по ссылке» в редакторе ([#1030](https://github.com/hexlet-volunteers/runit/issues/1030)) ([41a488d](https://github.com/hexlet-volunteers/runit/commit/41a488d9acc3e23509f5aa34168c964e5702eb63))
+* **security:** закрыть обход лимитов и проверки CSRF ([#1028](https://github.com/hexlet-volunteers/runit/issues/1028)) ([8ca567a](https://github.com/hexlet-volunteers/runit/commit/8ca567ade4adf6c0f8f626a2dedf807ec8a12419))
+* ответ на занятое имя, кеш после выхода и асинхронный вывод JavaScript ([#1029](https://github.com/hexlet-volunteers/runit/issues/1029)) ([da5322f](https://github.com/hexlet-volunteers/runit/commit/da5322fe452adc02356517e84fd24fc11f6946c0))
+
+
+### Miscellaneous
+
+* **frontend:** исправить замечания ESLint и запускать его в CI ([#1032](https://github.com/hexlet-volunteers/runit/issues/1032)) ([d8e1337](https://github.com/hexlet-volunteers/runit/commit/d8e13370a2c19a006f2ccfc15b4c0c2a5cba827d))
+
 ## [0.2.13](https://github.com/hexlet-volunteers/runit/compare/v0.2.12...v0.2.13) (2026-12-30)
 
 
