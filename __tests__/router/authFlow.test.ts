@@ -188,6 +188,26 @@ describe('регистрация, вход и сессия', () => {
     expect(response.statusCode).toBe(403);
   });
 
+  /**
+   * Исключения из проверки CSRF определялись по началу адреса, и мутация за
+   * auth.login в пакетном запросе проходила без токена.
+   */
+  test.each([
+    '/trpc/auth.login,snippets.createSnippet?batch=1',
+    '/trpc/auth.login,snippets.createSnippet',
+    '/TRPC/snippets.createSnippet',
+  ])('без CSRF-токена не проходит и %s', async (url) => {
+    const snippet = { name: 'bypass', code: 'x', language: 'javascript' };
+    const response = await app.inject({
+      method: 'POST',
+      url,
+      headers: { cookie: cookieHeader() },
+      payload: url.includes('batch') ? { 0: {}, 1: snippet } : snippet,
+    });
+
+    expect(response.statusCode).toBe(403);
+  });
+
   test('мутация с CSRF-токеном проходит и присваивает владельца по сессии', async () => {
     const response = await app.inject({
       method: 'POST',
