@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
+  editorPath,
   embedCodeFor,
   embedPath,
   embedUrl,
@@ -129,5 +130,19 @@ describe('код для вставки', () => {
 
   test('без данных о сниппете кода нет — не выдаём заведомо битый iframe', () => {
     expect(embedCodeFor({}, { name: 'x' })).toBe('');
+  });
+});
+
+describe('editorPath', () => {
+  test('публичный сниппет открывается по id', () => {
+    expect(
+      editorPath({ id: 5, shortCode: 'aB3xK9', visibility: 'public' }),
+    ).toBe('/editor/5');
+  });
+
+  test('сниппет «по ссылке» — вместе с кодом: по одному id сервер его не отдаёт', () => {
+    expect(editorPath({ id: 5, shortCode: 'aB3xK9', visibility: 'link' })).toBe(
+      '/editor/5?code=aB3xK9',
+    );
   });
 });

@@ -141,6 +141,16 @@ beforeEach(() => {
             return { ...server[id] };
           }),
       },
+      getSnippetByShortCode: {
+        query: (code: string) =>
+          later(50, () => {
+            const found = Object.values(server).find(
+              (item) => item.shortCode === code && item.visibility !== 'private',
+            );
+            if (!found) throw new Error('NOT_FOUND');
+            return { ...found };
+          }),
+      },
       updateSnippet: { mutate: updateSnippet },
       createSnippet: { mutate: createSnippet },
     },
@@ -401,5 +411,44 @@ describe('открытый редактор', () => {
     expect(createSnippet).toHaveBeenCalledTimes(1);
     expect(server[9].code).toBe('GUEST');
     expect(editor().value).toBe('GUEST');
+  });
+});
+
+describe('чужой сниппет «по ссылке»', () => {
+  const STRANGER_ID = 77;
+
+  beforeEach(() => {
+    // По id сервер такой сниппет постороннему не отдаёт.
+    snippetHidden = true;
+    Object.assign(server[5], { userId: STRANGER_ID, visibility: 'link' });
+  });
+
+  test('открывается по короткому коду, только для чтения', async () => {
+    await open('/editor/5?code=code-5');
+
+    expect(editor().value).toBe('OLD');
+    expect(screen.getByText('Создать свою копию')).toBeInTheDocument();
+
+    type('CHANGED');
+    await click('уйти');
+    await wait(3_000);
+    expect(updateSnippet).not.toHaveBeenCalled();
+  });
+
+  test('без кода не открывается', async () => {
+    await open('/editor/5');
+    expect(screen.getByText('Сниппет не найден')).toBeInTheDocument();
+  });
+
+  test('код от другого сниппета доступа не даёт', async () => {
+    Object.assign(server[6], { userId: STRANGER_ID, visibility: 'link' });
+    await open('/editor/5?code=code-6');
+    expect(screen.getByText('Сниппет не найден')).toBeInTheDocument();
+  });
+
+  test('после закрытия доступа ссылка перестаёт работать', async () => {
+    server[5].visibility = 'private';
+    await open('/editor/5?code=code-5');
+    expect(screen.getByText('Сниппет не найден')).toBeInTheDocument();
   });
 });
