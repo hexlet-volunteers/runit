@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { notifications } from '@mantine/notifications';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { useTRPCClient } from '../../../shared/api';
 import { useSession } from '../../../entities/user';
 import { useAuthModal } from '../../../features/auth';
 import {
+  SNIPPETS_QUERY_KEY,
   createSnippet,
   updateSnippet,
   toSnippetLanguage,
@@ -16,6 +18,7 @@ import {
   MAX_NAME_LENGTH,
   validateSnippetDraft,
 } from './draftValidation';
+import { enqueueSave } from './pendingSaves';
 
 // Реэкспорт для вызывающего кода: правила живут в draftValidation.ts.
 export { MAX_CODE_LENGTH, MAX_NAME_LENGTH, validateSnippetDraft };
@@ -67,19 +70,38 @@ function describeSaveError(error: unknown): {
   }
 }
 
+/** Последние правки не дошли до сервера, а редактор уже закрыт. */
+const notifyLostEdits = () => {
+  notifications.show({
+    message: 'Последние правки сниппета не сохранились.',
+    color: 'red',
+    autoClose: 8000,
+  });
+};
+
 /** Хук сохранения сниппета: создаёт новый или обновляет существующий, управляет статусом и автосохранением. */
 export default function useSnippetSave(
   snippetId: number | null,
   nameRef: { current: string },
   codeRef: { current: string },
   languageRef: { current: string },
-  options: { readOnly?: boolean } = {},
+  options: {
+    readOnly?: boolean;
+    /**
+     * Содержимое сниппета snippetId уже в редакторе. Пока оно загружается, в
+     * состоянии лежит стартовый код или предыдущий сниппет, и Ctrl+S записал бы
+     * его поверх настоящего.
+     */
+    ready?: boolean;
+  } = {},
 ) {
   const navigate = useNavigate();
   const trpc = useTRPCClient();
   const { user, isGuest } = useSession();
   const auth = useAuthModal();
+  const queryClient = useQueryClient();
   const readOnly = options.readOnly ?? false;
+  const ready = options.ready ?? true;
 
   const [slug, setSlug] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('unsaved');
@@ -99,6 +121,23 @@ export default function useSnippetSave(
    * странице: состояние уже актуально, повторно его заполнять не нужно.
    */
   const createdHereRef = useRef(false);
+
+  /**
+   * Есть правки, которые ещё не отправлены на сервер.
+   *
+   * Отдельно от saveStatus: тот нужен для подписи, у нового черновика он
+   * «не сохранено» с первого кадра, а здесь важно, что человек что-то набрал.
+   */
+  const dirtyRef = useRef(false);
+
+  /** Редактор на экране. После ухода со страницы управлять ею уже нельзя. */
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   /**
    * Сохранение, отложенное до входа.
@@ -133,6 +172,17 @@ export default function useSnippetSave(
    */
   const blockedRef = useRef(false);
   const [autosaveDelay, setAutosaveDelay] = useState(AUTOSAVE_BASE_DELAY_MS);
+
+  /**
+   * Перезапуск автосохранения. Одного статуса для этого мало: правка во время
+   * запроса или после отказа оставляет его тем же «не сохранено», эффект не
+   * срабатывает, и автосохранение молча прекращалось до перезагрузки страницы.
+   */
+  const [autosaveRun, setAutosaveRun] = useState(0);
+  const restartAutosave = useCallback(
+    () => setAutosaveRun((run) => run + 1),
+    [],
+  );
 
   const resetFailures = useCallback(() => {
     failedAttemptsRef.current = 0;
@@ -176,6 +226,7 @@ export default function useSnippetSave(
       // Чужой сниппет доступен только для чтения: сервер всё равно ответит
       // NOT_FOUND, а тост про неудачное сохранение только пугал бы.
       if (readOnly) return;
+      if (snippetIdRef.current != null && !ready) return;
       if (savingRef.current) return;
       if (manual) resetFailures();
 
@@ -189,10 +240,22 @@ export default function useSnippetSave(
         return;
       }
 
+      const id = snippetIdRef.current;
+      /**
+       * Открыт ли всё ещё тот же сниппет. Пока шёл запрос, человек мог уйти со
+       * страницы или перейти к другому — ответ не должен менять чужой статус.
+       */
+      const isStillOpen = () =>
+        mountedRef.current && snippetIdRef.current === id;
+      const hasChanged = () =>
+        nameRef.current !== name || codeRef.current !== code;
+
       savingRef.current = true;
+      dirtyRef.current = false;
       setSaveStatus('saving');
+      let stillOpen = true;
       try {
-        if (snippetIdRef.current == null) {
+        if (id == null) {
           const created = await createSnippet(trpc, {
             name: name.trim(),
             code,
@@ -201,17 +264,39 @@ export default function useSnippetSave(
             // Видимость меняется кнопкой «Поделиться».
             visibility: 'private',
           });
-          createdHereRef.current = true;
-          setSlug(created.slug);
-          navigate(`/editor/${created.id}`, { replace: true });
+          // Запоминаем до navigate: он сменит id, и открытым считался бы уже
+          // другой сниппет.
+          stillOpen = isStillOpen();
+          if (stillOpen) {
+            createdHereRef.current = true;
+            setSlug(created.slug);
+            navigate(`/editor/${created.id}`, { replace: true });
+          } else if (!mountedRef.current && hasChanged()) {
+            // Ушли, пока черновик создавался: дописываем набранное за это
+            // время. Переходить в редактор нельзя — человек уже на другой
+            // странице.
+            const latest = { name: nameRef.current, code: codeRef.current };
+            if (!validateSnippetDraft(latest.name, latest.code)) {
+              await enqueueSave(created.id, () =>
+                updateSnippet(trpc, {
+                  id: created.id,
+                  name: latest.name.trim(),
+                  code: latest.code,
+                  language,
+                }),
+              );
+            }
+          }
         } else {
-          await updateSnippet(trpc, {
-            id: snippetIdRef.current,
-            name: name.trim(),
-            code,
-            language,
-          });
+          await enqueueSave(id, () =>
+            updateSnippet(trpc, { id, name: name.trim(), code, language }),
+          );
+          stillOpen = isStillOpen();
         }
+        // Список «Мои сниппеты» живёт в кеше минуту и показывал бы старые
+        // имя и дату.
+        void queryClient.invalidateQueries({ queryKey: SNIPPETS_QUERY_KEY });
+        if (!stillOpen) return;
         resetFailures();
         /**
          * Статус «сохранено» — только если с момента отправки ничего не
@@ -219,20 +304,26 @@ export default function useSnippetSave(
          * помечалось сохранённым: редактор показывал зелёный статус, автосейв
          * не запускался, и последние правки терялись при закрытии вкладки.
          */
-        const changedWhileSaving =
-          nameRef.current !== name || codeRef.current !== code;
+        const changedWhileSaving = hasChanged();
+        dirtyRef.current = changedWhileSaving;
         setSaveStatus(changedWhileSaving ? 'unsaved' : 'saved');
       } catch (error) {
+        const { message, retryable } = describeSaveError(error);
+        if (!isStillOpen()) {
+          notifyLostEdits();
+          return;
+        }
+        dirtyRef.current = true;
         failedAttemptsRef.current += 1;
         // Пауза удваивается: сервер, который лежит, не нужно опрашивать каждые
         // 1,5 секунды.
         setAutosaveDelay(
           AUTOSAVE_BASE_DELAY_MS * 2 ** (failedAttemptsRef.current - 1),
         );
-        const { message, retryable } = describeSaveError(error);
         reportFailure(message, retryable);
       } finally {
         savingRef.current = false;
+        restartAutosave();
       }
     },
     [
@@ -245,8 +336,11 @@ export default function useSnippetSave(
       codeRef,
       languageRef,
       readOnly,
+      ready,
+      queryClient,
       resetFailures,
       reportFailure,
+      restartAutosave,
     ],
   );
 
@@ -257,7 +351,7 @@ export default function useSnippetSave(
    */
   useEffect(() => {
     if (saveStatus !== 'unsaved') return;
-    if (isGuest || snippetId == null || readOnly) return;
+    if (isGuest || snippetId == null || readOnly || !ready) return;
     if (blockedRef.current) return;
     if (failedAttemptsRef.current >= AUTOSAVE_MAX_ATTEMPTS) return;
 
@@ -268,14 +362,78 @@ export default function useSnippetSave(
   }, [
     saveStatus,
     autosaveDelay,
+    autosaveRun,
     nameRef,
     codeRef,
     languageRef,
     isGuest,
     snippetId,
     readOnly,
+    ready,
     saveNow,
   ]);
+
+  /**
+   * Уход из редактора: отправляем то, что не успело автосохранение.
+   *
+   * Раньше таймер просто снимался, и правки последних полутора секунд
+   * пропадали, хотя подпись обещала, что сниппет сохраняется сам.
+   *
+   * Очистка срабатывает и при переходе к другому сниппету без размонтирования:
+   * в refs к этому моменту всё ещё лежит содержимое прежнего.
+   */
+  const isGuestRef = useRef(isGuest);
+  isGuestRef.current = isGuest;
+
+  useEffect(
+    () => () => {
+      if (snippetId == null || !dirtyRef.current) return;
+      dirtyRef.current = false;
+      // Гостю сервер откажет, а об истёкшей сессии он уже знает.
+      if (isGuestRef.current) return;
+
+      const name = nameRef.current;
+      const code = codeRef.current;
+      if (validateSnippetDraft(name, code)) {
+        notifyLostEdits();
+        return;
+      }
+
+      enqueueSave(snippetId, () =>
+        updateSnippet(trpc, {
+          id: snippetId,
+          name: name.trim(),
+          code,
+          language: toSnippetLanguage(languageRef.current),
+        }),
+      ).then(
+        () => queryClient.invalidateQueries({ queryKey: SNIPPETS_QUERY_KEY }),
+        notifyLostEdits,
+      );
+    },
+    [snippetId, trpc, queryClient, nameRef, codeRef, languageRef],
+  );
+
+  /**
+   * Закрытие вкладки: запрос, начатый в этот момент, браузер вправе оборвать,
+   * поэтому просим подтверждения. Пока человек читает вопрос, сохранение
+   * обычно успевает уйти.
+   *
+   * Новый черновик сюда не входит: у него нет id, и вопрос задавался бы каждому
+   * гостю, который просто попробовал запустить код (#826).
+   */
+  useEffect(() => {
+    if (snippetId == null || isGuest || readOnly) return undefined;
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!dirtyRef.current && !savingRef.current) return;
+      event.preventDefault();
+      void saveNow();
+    };
+
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [snippetId, isGuest, readOnly, saveNow]);
 
   /**
    * Появилась сессия, а сохранение ждало входа — доводим начатое до конца.
@@ -295,9 +453,12 @@ export default function useSnippetSave(
    * после серии сбоев редактор перестал бы сохранять до перезагрузки страницы.
    */
   const markDirty = useCallback(() => {
+    // Чужой сниппет не правится, но Monaco сообщает и о программной замене текста.
+    if (!readOnly) dirtyRef.current = true;
+    if (blockedRef.current || failedAttemptsRef.current > 0) restartAutosave();
     resetFailures();
     setSaveStatus('unsaved');
-  }, [resetFailures]);
+  }, [readOnly, resetFailures, restartAutosave]);
 
   /** Обёртка для кнопки «Сохранить»: явное действие пользователя. */
   const saveManually = useCallback(() => {
