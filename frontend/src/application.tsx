@@ -2,7 +2,7 @@ import { BrowserRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { createTRPCClient, httpLink } from '@trpc/client';
-import type { AppRouter } from '../../types/router/index';
+import type { AppRouter } from '../../src/router/index';
 import { TRPCProvider, fetchWithRefresh, getCsrfToken } from './v2/shared/api';
 import { initMonitoring } from './v2/shared/monitoring/sentry';
 import V2App from './v2/app';

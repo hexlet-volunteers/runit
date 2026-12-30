@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
   createTestDatabase,
   dropTestDatabase,
-} from '../../src/db/testDatabase';
+} from '../../src/db/testDatabase.ts';
 
 // Своя база под этот файл, и создать её нужно до импорта connection.ts:
 // соединение открывается на уровне модуля, и подменить адрес позже нельзя.
@@ -22,14 +22,14 @@ const TEST_DATABASE = 'runit_test_authz';
 process.env.DATABASE_URL = await createTestDatabase(TEST_DATABASE);
 
 const { db, runMigrations, closeDbConnection } = await import(
-  '../../src/db/connection'
+  '../../src/db/connection.ts'
 );
 const { users, snippets, userSettings } = await import(
-  '../../src/db/schema/schema'
+  '../../src/db/schema/schema.ts'
 );
-const { appRouter } = await import('../../src/router/index');
+const { appRouter } = await import('../../src/router/index.ts');
 const { hashPassword, verifyPassword } = await import(
-  '../../src/auth/password'
+  '../../src/auth/password.ts'
 );
 const { eq } = await import('drizzle-orm');
 

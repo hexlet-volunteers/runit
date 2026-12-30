@@ -1,7 +1,7 @@
-import { checkDaemon } from './availability';
-import { imageTagFor, runnerConfig } from './config';
-import { ensureImages } from './images';
-import { RUNNER_LANGUAGES, type RunnerLanguage } from './types';
+import { checkDaemon } from './availability.ts';
+import { imageTagFor, runnerConfig } from './config.ts';
+import { ensureImages } from './images.ts';
+import { RUNNER_LANGUAGES, type RunnerLanguage } from './types.ts';
 
 // CLI доставки образов раннера: npm run runner:pull-images [язык ...]
 //

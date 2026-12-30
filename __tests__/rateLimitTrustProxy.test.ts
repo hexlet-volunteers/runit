@@ -14,7 +14,10 @@
  */
 
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { createTestDatabase, dropTestDatabase } from '../src/db/testDatabase';
+import {
+  createTestDatabase,
+  dropTestDatabase,
+} from '../src/db/testDatabase.ts';
 
 const TEST_DATABASE = 'runit_test_ratelimit_trust_proxy';
 process.env.DATABASE_URL = await createTestDatabase(TEST_DATABASE);
@@ -23,8 +26,8 @@ process.env.RATE_LIMIT_AUTH = '2';
 process.env.RUNNER_ENABLED = 'false';
 process.env.TRUST_PROXY = 'uniquelocal';
 
-const { default: getApp } = await import('../src/index');
-const { closeDbConnection } = await import('../src/db/connection');
+const { default: getApp } = await import('../src/index.ts');
+const { closeDbConnection } = await import('../src/db/connection.ts');
 
 let app: Awaited<ReturnType<typeof getApp>>;
 

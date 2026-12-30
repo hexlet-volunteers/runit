@@ -1,5 +1,5 @@
-import type { LanguageSpec } from './languages';
-import type { RunLimits } from './types';
+import type { LanguageSpec } from './languages.ts';
+import type { RunLimits } from './types.ts';
 
 export interface DockerArgsParams {
   spec: LanguageSpec;

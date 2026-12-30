@@ -1,0 +1,11 @@
+{
+  // Конфиги инструментов в корне: vitest.config.ts и drizzle.config.ts. Они не
+  // входят ни в src/, ни в __tests__/, поэтому раньше не проверялись вовсе, а
+  // редактор открывал их без конфига — с опциями по умолчанию.
+  "extends": "./tsconfig.base.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
+  },
+  "include": ["*.config.ts"]
+}

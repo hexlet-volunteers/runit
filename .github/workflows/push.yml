@@ -41,7 +41,8 @@ jobs:
         run: npm run lint
 
       - name: Проверка типов
-        run: npx tsc --noEmit
+        # Код, тесты и конфиги инструментов — см. пояснение в pull-request.yml.
+        run: npx tsc -b
 
       - name: Тесты
         run: npm test
@@ -51,7 +52,7 @@ jobs:
         working-directory: frontend
 
       - name: Проверка типов фронтенда
-        run: npx tsc --noEmit
+        run: npx tsc -b
         working-directory: frontend
 
       - name: Сборка фронтенда

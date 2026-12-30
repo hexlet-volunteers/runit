@@ -4,11 +4,11 @@ import {
   ensureImages,
   type ImageDeps,
   isRemoteImage,
-} from '../../src/runner/images';
+} from '../../src/runner/images.ts';
 import type {
   ProcessResult,
   RunProcessOptions,
-} from '../../src/runner/process';
+} from '../../src/runner/process.ts';
 
 /**
  * Доставка образов раннера на хост.
@@ -71,7 +71,7 @@ test('существующий образ не скачивается занов
 
 test('отсутствующий образ из реестра скачивается', async () => {
   process.env.RUNNER_IMAGE_PREFIX = 'ghcr.io/hexlet-volunteers/runit-runner';
-  const { runnerConfig } = await import('../../src/runner/config');
+  const { runnerConfig } = await import('../../src/runner/config.ts');
   // config читается один раз при импорте, поэтому правим уже собранное значение.
   runnerConfig.imagePrefix = 'ghcr.io/hexlet-volunteers/runit-runner';
 
@@ -89,7 +89,7 @@ test('отсутствующий образ из реестра скачивае
 });
 
 test('неудачное скачивание не бросает исключение, а объясняет причину', async () => {
-  const { runnerConfig } = await import('../../src/runner/config');
+  const { runnerConfig } = await import('../../src/runner/config.ts');
   runnerConfig.imagePrefix = 'ghcr.io/hexlet-volunteers/runit-runner';
 
   const { deps } = depsFor((args) =>
@@ -105,7 +105,7 @@ test('неудачное скачивание не бросает исключе
 });
 
 test('локальный образ не пытаются тянуть из сети', async () => {
-  const { runnerConfig } = await import('../../src/runner/config');
+  const { runnerConfig } = await import('../../src/runner/config.ts');
   runnerConfig.imagePrefix = 'runit-runner';
 
   const { deps, calls } = depsFor(() => result({ exitCode: 1 }));

@@ -2,25 +2,25 @@ import { randomUUID } from 'node:crypto';
 import { TRPCError } from '@trpc/server';
 import type { FastifyReply } from 'fastify';
 import { z } from 'zod/v4';
-import { isLockedOut, secondsUntilUnlock } from '../auth/bruteforce';
-import { isAcceptedConsentVersion } from '../auth/consent';
-import { clearAuthCookies, setAuthCookies } from '../auth/cookies';
-import { emailSchema } from '../auth/email';
+import { isLockedOut, secondsUntilUnlock } from '../auth/bruteforce.ts';
+import { isAcceptedConsentVersion } from '../auth/consent.ts';
+import { clearAuthCookies, setAuthCookies } from '../auth/cookies.ts';
+import { emailSchema } from '../auth/email.ts';
 import {
   REFRESH_TOKEN_TTL_MS,
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
-} from '../auth/jwt';
+} from '../auth/jwt.ts';
 import {
   hashPassword,
   isPasswordReused,
   PASSWORD_HISTORY_LIMIT,
   validatePasswordPolicy,
   verifyPassword,
-} from '../auth/password';
-import { toPublicUser } from '../auth/publicUser';
-import { protectedProcedure, publicProcedure, router } from '../context';
+} from '../auth/password.ts';
+import { toPublicUser } from '../auth/publicUser.ts';
+import { protectedProcedure, publicProcedure, router } from '../context.ts';
 import {
   addPasswordHistoryEntry,
   findActiveRefreshToken,
@@ -33,8 +33,8 @@ import {
   revokeAllRefreshTokensForUser,
   revokeRefreshToken,
   storeRefreshToken,
-} from '../db/auth';
-import { createUser, updateUserPasswordHash } from '../db/users';
+} from '../db/auth.ts';
+import { createUser, updateUserPasswordHash } from '../db/users.ts';
 
 const registerInputSchema = z.object({
   username: z.string().min(3).max(20),

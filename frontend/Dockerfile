@@ -2,8 +2,9 @@
 # Caddy же проксирует /trpc на бэкенд — статику отдаёт веб-сервер, а не Node,
 # поэтому код приложения для этого менять не нужно.
 #
-# ВАЖНО: контекст сборки — корень репозитория (не frontend/), потому что фронт
-# импортирует типы бэкенда из ../../types. См. docker-compose.yml.
+# ВАЖНО: контекст сборки — корень репозитория (не frontend/), потому что
+# конфиги TypeScript фронтенда наследуют tsconfig.base.json из корня.
+# См. docker-compose.yml.
 #   docker build -f frontend/Dockerfile .
 
 # ---------- Сборка ----------
@@ -16,8 +17,12 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
 RUN npm ci
 
-# Типы бэкенда: фронт импортирует их как ../../types/... — в контейнере это /types.
-COPY types /types
+# Общие опции TypeScript: tsconfig.app.json ссылается на них как на
+# ../tsconfig.base.json — в контейнере это /tsconfig.base.json. Vite читает
+# tsconfig при преобразовании каждого файла и без базового конфига падает с
+# `failed to resolve "extends"`. Исходники бэкенда не нужны: фронтенд берёт из
+# них только типы, а типы сборка Vite стирает, не проверяя.
+COPY tsconfig.base.json /tsconfig.base.json
 COPY frontend ./
 
 # Переменные Vite подставляются на сборке, а не читаются в рантайме: собранная

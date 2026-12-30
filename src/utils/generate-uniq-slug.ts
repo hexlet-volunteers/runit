@@ -1,4 +1,4 @@
-import { randomString } from './random-string';
+import { randomString } from './random-string.ts';
 
 export function generateUniqSlug(
   existingSnippets: { slug?: string }[],

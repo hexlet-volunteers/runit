@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import compress from '@fastify/compress';
 import fastifyStatic from '@fastify/static';
 import type { FastifyInstance } from 'fastify';
-import { snippetMetaHandler } from './oembed';
+import { snippetMetaHandler } from './oembed.ts';
 
 /**
  * Раздача собранного интерфейса самим Fastify — для PaaS (Heroku и совместимые).

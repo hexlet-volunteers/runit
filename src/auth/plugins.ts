@@ -2,7 +2,7 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyCsrf from '@fastify/csrf-protection';
 import fastifyJwt from '@fastify/jwt';
 import type { FastifyInstance } from 'fastify';
-import { env } from '../config/env';
+import { env } from '../config/env.ts';
 
 export async function registerAuthPlugins(
   server: FastifyInstance,

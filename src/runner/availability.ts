@@ -1,5 +1,5 @@
-import { dockerEnv, imageTagFor, runnerConfig } from './config';
-import { runProcess } from './process';
+import { dockerEnv, imageTagFor, runnerConfig } from './config.ts';
+import { runProcess } from './process.ts';
 
 export type Availability =
   | { ok: true }

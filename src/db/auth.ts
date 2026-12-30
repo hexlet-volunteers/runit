@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
-import { db } from './connection';
+import { db } from './connection.ts';
 import {
   type LoginAttempt,
   loginAttempts,
@@ -10,7 +10,7 @@ import {
   refreshTokens,
   type User,
   users,
-} from './schema/schema';
+} from './schema/schema.ts';
 
 export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');

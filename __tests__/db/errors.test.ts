@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   isUniqueViolationOn,
   uniqueViolationConstraint,
-} from '../../src/db/errors';
+} from '../../src/db/errors.ts';
 
 /**
  * Разбор ошибок уникальности. Проверяется отдельно, потому что ошибка здесь не

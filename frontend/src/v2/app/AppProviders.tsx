@@ -18,6 +18,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 
+import type { ReactNode } from 'react';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 
@@ -27,7 +28,7 @@ import { v2Theme } from './theme';
 import { SessionProvider } from './providers/';
 import { AuthModalProvider } from './providers';
 
-export default function AppProviders({children}) {
+export default function AppProviders({ children }: { children: ReactNode }) {
   return (
     <MantineProvider theme={v2Theme} withCssVariables withStaticClasses>
       <Notifications position="bottom-center" />

@@ -1,5 +1,5 @@
-import { publicProcedure, router } from '../context';
-import { runCode, runInputSchema, runnerStatus } from '../runner';
+import { publicProcedure, router } from '../context.ts';
+import { runCode, runInputSchema, runnerStatus } from '../runner/index.ts';
 
 // TODO(#858): добавить rate-limit на runner.run после мержа PR #907
 // (требует правки src/index.ts, который сейчас занят auth-контуром).

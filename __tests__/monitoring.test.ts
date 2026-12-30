@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { sanitizeUrl } from '../src/monitoring';
+import { sanitizeUrl } from '../src/monitoring.ts';
 
 describe('sanitizeUrl', () => {
   test('убирает значения параметров, оставляя путь', () => {
