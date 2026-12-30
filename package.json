@@ -1,7 +1,7 @@
 {
   "name": "runit",
   "private": true,
-  "version": "0.2.10",
+  "version": "0.2.12",
   "description": "online editor for coding",
   "engines": {
     "node": ">=24.0.0"
@@ -59,7 +59,7 @@
     "drizzle-kit": "^0.31.5",
     "tsx": "^4.20.6",
     "typescript": "^6.0.3",
-    "vite": "^8.3.4",
+    "vite": "^8.4.4",
     "vitest": "^5.0.0"
   }
 }
