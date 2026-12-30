@@ -7,10 +7,8 @@ name: On Pull Request
 # «проверять нечего».
 on:
   pull_request:
-  # Релизный PR создаёт бот встроенным GITHUB_TOKEN, а такие PR проверок не
-  # запускают. Поэтому release-please.yml запускает их сам — на ветке релиза.
-  workflow_dispatch:
-  # Те же проверки на выпускаемом коммите, перед публикацией и раскаткой.
+  # Те же проверки на релизном PR (release-checks.yml) и на выпускаемом коммите,
+  # перед публикацией и раскаткой (release-please.yml).
   workflow_call:
 
 jobs:

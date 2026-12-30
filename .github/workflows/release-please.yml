@@ -56,13 +56,12 @@ jobs:
       - name: Проверки релизного PR
         # PR, созданный через GITHUB_TOKEN, проверок сам не запускает, и релиз
         # мержили без них. Запуск через workflow_dispatch под это ограничение не
-        # попадает, а результат привязан к тому же коммиту — поэтому засчитывается
-        # как обязательные проверки ветки main.
+        # попадает. Как результат попадает в PR — в release-checks.yml.
         if: steps.release.outputs.prs_created == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
-        run: gh workflow run pull-request.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        run: gh workflow run release-checks.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
 
   checks:
     name: Проверки
