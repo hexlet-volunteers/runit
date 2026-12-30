@@ -4,6 +4,7 @@ import { toPublicProfile, toPublicUser } from '../auth/publicUser.ts';
 import {
   type AuthenticatedUser,
   adminProcedure,
+  isCurrentAdmin,
   protectedProcedure,
   publicProcedure,
   router,
@@ -39,8 +40,11 @@ import { asConflict } from './conflict.ts';
  * равносильны захвату любого аккаунта: id — последовательное число, и его не
  * надо угадывать.
  */
-function assertSelfOrAdmin(viewer: AuthenticatedUser, targetId: number): void {
-  if (viewer.id === targetId || viewer.isAdmin) {
+async function assertSelfOrAdmin(
+  viewer: AuthenticatedUser,
+  targetId: number,
+): Promise<void> {
+  if (viewer.id === targetId || (await isCurrentAdmin(viewer))) {
     return;
   }
 
@@ -127,7 +131,7 @@ export const userRouter = router({
     .input(updateUserSchema)
     .mutation(async ({ input, ctx }) => {
       const { id, ...updates } = input;
-      assertSelfOrAdmin(ctx.user, id);
+      await assertSelfOrAdmin(ctx.user, id);
 
       const user = await updateUser(id, updates).catch((error) => {
         throw asConflict(error);
@@ -166,7 +170,7 @@ export const userRouter = router({
   deleteUser: protectedProcedure
     .input(deleteUserSchema)
     .mutation(async ({ input, ctx }) => {
-      assertSelfOrAdmin(ctx.user, input.id);
+      await assertSelfOrAdmin(ctx.user, input.id);
 
       const success = await deleteUser(input.id);
       if (!success) {
@@ -179,7 +183,7 @@ export const userRouter = router({
   getUserSettings: protectedProcedure
     .input(getUserByIdSchema)
     .query(async ({ input, ctx }) => {
-      assertSelfOrAdmin(ctx.user, input);
+      await assertSelfOrAdmin(ctx.user, input);
 
       return await getUserSettings(input);
     }),
@@ -188,7 +192,7 @@ export const userRouter = router({
     .input(updateUserSettingsSchema)
     .mutation(async ({ input, ctx }) => {
       const { userId, ...settings } = input;
-      assertSelfOrAdmin(ctx.user, userId);
+      await assertSelfOrAdmin(ctx.user, userId);
 
       return await updateUserSettings(userId, settings);
     }),
@@ -200,7 +204,7 @@ export const userRouter = router({
   getData: protectedProcedure
     .input(getUserByIdSchema)
     .query(async ({ input, ctx }) => {
-      assertSelfOrAdmin(ctx.user, input);
+      await assertSelfOrAdmin(ctx.user, input);
 
       return await getData({ id: input });
     }),

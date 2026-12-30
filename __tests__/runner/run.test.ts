@@ -275,3 +275,22 @@ test('кавычки и переводы строк в коде не ломаю�
   const { input } = await captureCall({ language: 'python', code });
   assert.equal(sourceFrom(input), code);
 });
+
+test('docker не запустился (не ENOENT): ошибка, а не пустой успех', async () => {
+  for (const spawnErrorCode of ['EAGAIN', 'EACCES', 'UNKNOWN']) {
+    const out = await runCode(
+      { language: 'python', code: 'print(1)' },
+      okDeps({ exitCode: null, spawnErrorCode }),
+    );
+    assert.equal(out.status, 'internal_error');
+    assert.match(out.message ?? '', /внутренней ошибки/);
+  }
+});
+
+test('ошибка при остановке по таймауту остаётся таймаутом', async () => {
+  const out = await runCode(
+    { language: 'python', code: 'while True: pass' },
+    okDeps({ timedOut: true, exitCode: null, spawnErrorCode: 'EPERM' }),
+  );
+  assert.equal(out.status, 'timeout');
+});

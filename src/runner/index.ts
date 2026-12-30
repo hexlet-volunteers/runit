@@ -3,7 +3,7 @@ import { checkDaemon } from './availability.ts';
 import { runnerConfig } from './config.ts';
 import { RUNNER_LANGUAGES } from './types.ts';
 
-export { runCode, sweepOrphans } from './run.ts';
+export { runCode } from './run.ts';
 export type { RunnerLanguage, RunOutput, RunStatus } from './types.ts';
 
 // Лимиты здесь — первая линия защиты: до mkdtemp и docker дело не доходит,

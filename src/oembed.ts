@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { env } from './config/env.ts';
 import { getSnippetByShortCode } from './db/snippets.ts';
 
 /**
@@ -32,22 +33,6 @@ const esc = (value: string): string =>
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
-
-/** Публичный адрес сервиса: за прокси берём заголовки, иначе — из запроса. */
-const baseUrlFrom = (
-  headers: Record<string, unknown>,
-  fallback: string,
-): string => {
-  const envBase = process.env.PUBLIC_BASE_URL;
-  if (envBase) return envBase.replace(/\/$/, '');
-  const host = String(headers['x-forwarded-host'] ?? headers.host ?? '');
-  const forwarded = String(headers['x-forwarded-proto'] ?? '').split(',')[0];
-  // За прокси доверяем заголовку; локальная разработка идёт по http, прод — https.
-  const proto =
-    forwarded ||
-    (/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? 'http' : 'https');
-  return host ? `${proto}://${host}` : fallback;
-};
 
 /** Достаёт короткий код из ссылки вида https://host/s/aB3xK9. */
 const shortCodeFromUrl = (raw: string): string | null => {
@@ -85,10 +70,7 @@ export function registerOembedRoutes(server: FastifyInstance): void {
     // 404 и для приватных: существование приватного сниппета — тоже информация.
     if (!snippet) return reply.code(404).send({ error: 'Сниппет не найден' });
 
-    const base = baseUrlFrom(
-      request.headers as Record<string, unknown>,
-      'https://runit.hexlet.io',
-    );
+    const base = env.PUBLIC_BASE_URL;
     const width = clamp(Number(maxwidth) || DEFAULT_WIDTH, 240, 1600);
     const height = clamp(
       Number(maxheight) || DEFAULT_HEIGHT,
@@ -145,10 +127,7 @@ export const snippetMetaHandler = async (
       .type('text/html')
       .send('<!doctype html><title>Не найдено</title>');
 
-  const base = baseUrlFrom(
-    request.headers as Record<string, unknown>,
-    'https://runit.hexlet.io',
-  );
+  const base = env.PUBLIC_BASE_URL;
   const pageUrl = `${base}/s/${shortCode}`;
   const embedUrl = `${base}/embed/s/${shortCode}`;
   const author = snippet.authorUsername ?? 'Runit';

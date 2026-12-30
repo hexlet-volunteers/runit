@@ -64,6 +64,23 @@ export const resolveDatabaseSsl = (
 ): 'require' | 'prefer' | 'verify-full' | 'off' =>
   override ?? (nodeEnv === 'production' ? 'require' : 'prefer');
 
+/**
+ * Публичный адрес сервиса — см. PUBLIC_BASE_URL в схеме ниже. Непригодное
+ * значение заменяется адресом по умолчанию: из-за адреса в превью ссылок
+ * приложение падать не должно.
+ */
+export const resolvePublicBaseUrl = (
+  nodeEnv: 'development' | 'test' | 'production',
+  override?: string,
+): string => {
+  if (override && /^https?:\/\//.test(override) && URL.canParse(override)) {
+    return override.replace(/\/+$/, '');
+  }
+  return nodeEnv === 'production'
+    ? 'https://runit.hexlet.ru'
+    : 'http://localhost:3000';
+};
+
 const envSchema = z
   .object({
     NODE_ENV: z
@@ -118,6 +135,15 @@ const envSchema = z
     JWT_REFRESH_SECRET: secretSchema.optional(),
     // Через запятую для нескольких фронтенд-origin (например, dev + staging).
     CORS_ORIGIN: z.string().default('http://localhost:3000'),
+    /**
+     * Адрес, который сервис называет своим: в iframe из /oembed и в метатегах
+     * страницы сниппета.
+     *
+     * Раньше без этой переменной адрес брался из Host и X-Forwarded-Host, а их
+     * присылает клиент: можно было получить от нас готовый iframe с чужим
+     * доменом (#970). Не задана — берётся постоянный адрес, а не заголовок.
+     */
+    PUBLIC_BASE_URL: z.string().trim().optional(),
     /**
      * Уровень логов pino. По умолчанию выводится из NODE_ENV: в проде info,
      * в разработке debug, в тестах silent — иначе логи запросов заливают отчёт
@@ -177,6 +203,7 @@ const envSchema = z
     ...raw,
     JWT_ACCESS_SECRET: raw.JWT_ACCESS_SECRET ?? DEV_ACCESS_SECRET,
     JWT_REFRESH_SECRET: raw.JWT_REFRESH_SECRET ?? DEV_REFRESH_SECRET,
+    PUBLIC_BASE_URL: resolvePublicBaseUrl(raw.NODE_ENV, raw.PUBLIC_BASE_URL),
     LOG_LEVEL: resolveLogLevel(raw.NODE_ENV, raw.LOG_LEVEL),
     COOKIE_SECURE: resolveCookieSecure(raw.NODE_ENV, raw.COOKIE_SECURE),
     DATABASE_SSL: resolveDatabaseSsl(raw.NODE_ENV, raw.DATABASE_SSL),
@@ -279,3 +306,9 @@ if (!parsed.success) {
 }
 
 export const env: Env = parsed.data;
+
+if (env.NODE_ENV === 'production' && !process.env.PUBLIC_BASE_URL) {
+  console.warn(
+    `PUBLIC_BASE_URL не задан: в превью и встраиваемых сниппетах будет адрес ${env.PUBLIC_BASE_URL}`,
+  );
+}

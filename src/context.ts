@@ -143,6 +143,30 @@ const isAuthenticated = t.middleware(({ ctx, next }) => {
   return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
+/** Роль админа по базе: см. пояснение у middleware isAdmin ниже. */
+const hasAdminRole = async (userId: number): Promise<boolean> => {
+  const [row] = await db
+    .select({ isAdmin: users.isAdmin })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  return row?.isAdmin ?? false;
+};
+
+/**
+ * Админ ли пользователь прямо сейчас — для процедур, открытых не только
+ * админам: «свой сниппет или админ».
+ *
+ * Поле `isAdmin` из контекста само по себе ничего не разрешает: оно пришло из
+ * токена, и разжалованный админ ещё 15 минут правил бы чужие сниппеты и
+ * профили (#966). База нужна только тем, у кого признак в токене есть, —
+ * обычному пользователю лишний запрос не достаётся.
+ */
+export const isCurrentAdmin = async (
+  viewer: AuthenticatedUser,
+): Promise<boolean> => viewer.isAdmin && (await hasAdminRole(viewer.id));
+
 /**
  * Права админа проверяются по базе, а не по токену.
  *
@@ -160,13 +184,7 @@ const isAdmin = t.middleware(async ({ ctx, next }) => {
     throw new TRPCError({ code: 'UNAUTHORIZED' });
   }
 
-  const [row] = await db
-    .select({ isAdmin: users.isAdmin })
-    .from(users)
-    .where(eq(users.id, ctx.user.id))
-    .limit(1);
-
-  if (!row?.isAdmin) {
+  if (!(await hasAdminRole(ctx.user.id))) {
     throw new TRPCError({ code: 'FORBIDDEN' });
   }
 

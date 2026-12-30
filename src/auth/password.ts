@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { z } from 'zod/v4';
 import { commonPasswords } from './common-passwords.ts';
@@ -82,6 +83,24 @@ export async function verifyPassword(
   hash: string,
 ): Promise<boolean> {
   return bcrypt.compare(plain, hash);
+}
+
+/** Хеш, к которому не подходит ни один пароль. Считается один раз, при старте. */
+const unknownUserHash = hashPassword(randomUUID());
+
+/**
+ * Проверка пароля при входе, когда пользователя может не быть.
+ *
+ * Без сравнения ответ для незнакомого email приходил бы сразу, а для знакомого —
+ * через сотни миллисекунд bcrypt: по времени было видно, кто зарегистрирован,
+ * хотя текст ошибки одинаковый (#971). Поэтому bcrypt выполняется всегда.
+ */
+export async function verifyLoginPassword(
+  plain: string,
+  hash: string | undefined,
+): Promise<boolean> {
+  const matches = await verifyPassword(plain, hash ?? (await unknownUserHash));
+  return hash !== undefined && matches;
 }
 
 export async function isPasswordReused(

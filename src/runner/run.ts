@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { reportError } from '../monitoring.ts';
 import { type Availability, checkDaemon, checkImage } from './availability.ts';
 import { dockerEnv, imageTagFor, runnerConfig } from './config.ts';
 import { buildDockerArgs } from './dockerArgs.ts';
@@ -56,26 +57,20 @@ const forceRemoveContainer = (containerName: string) => {
     );
     child.unref();
   } catch {
-    // best-effort: орфанов дочистит sweepOrphans при следующем старте
+    // best-effort: орфанов дочистит sweepOrphans (orphans.ts)
   }
 };
 
-/** Уборка контейнеров, оставшихся после аварийного завершения сервера. */
-export function sweepOrphans(): void {
-  try {
-    const child = spawn(
-      'sh',
-      [
-        '-c',
-        `${runnerConfig.dockerBin} ps -aq --filter label=runit-runner | xargs -r ${runnerConfig.dockerBin} rm -f`,
-      ],
-      { env: dockerEnv(), detached: true, stdio: 'ignore' },
-    );
-    child.unref();
-  } catch {
-    // не критично
-  }
-}
+const internalError = (language: string, startedAt: number): RunOutput => ({
+  status: 'internal_error',
+  language,
+  stdout: '',
+  stderr: '',
+  exitCode: null,
+  durationMs: Math.round(performance.now() - startedAt),
+  truncated: false,
+  message: 'Не удалось запустить код из-за внутренней ошибки сервера.',
+});
 
 const mapResult = (
   language: string,
@@ -117,6 +112,22 @@ const mapResult = (
       truncated: true,
       message: `Вывод обрезан: превышен лимит ${Math.round(limits.maxOutputBytes / 1024)} КБ`,
     };
+  }
+
+  /**
+   * Процесс не запустился по другой причине: лимит процессов (EAGAIN), нет прав
+   * (EACCES). Раньше это уходило как «ok» с пустым выводом: человек видел
+   * успешный запуск, а в логе не оставалось ничего (#968).
+   *
+   * После таймаута и лимита вывода — намеренно: там процесс работал, а ошибка
+   * могла прийти от неудачной попытки его остановить.
+   */
+  if (result.spawnErrorCode) {
+    reportError(new Error(`docker не запустился: ${result.spawnErrorCode}`), {
+      where: 'runner',
+      language,
+    });
+    return internalError(language, startedAt);
   }
 
   return {
@@ -209,16 +220,7 @@ export async function runCode(
     return mapResult(language, result, limits, startedAt);
   } catch (error) {
     console.error('[runner] internal error:', error);
-    return {
-      status: 'internal_error',
-      language,
-      stdout: '',
-      stderr: '',
-      exitCode: null,
-      durationMs: Math.round(performance.now() - startedAt),
-      truncated: false,
-      message: 'Не удалось запустить код из-за внутренней ошибки сервера.',
-    };
+    return internalError(language, startedAt);
   } finally {
     release();
   }
