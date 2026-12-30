@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod/v4';
 import { generateUniqSlug } from '../utils/generate-uniq-slug';
+import { randomString } from '../utils/random-string';
 import { db } from './connection';
 import {
   type NewSnippet,
@@ -126,7 +127,7 @@ async function generateSlug(userId: number): Promise<string> {
   } catch (error) {
     console.error('Error in generateSlug:', error);
     // Fallback to random slug if generation fails
-    return Math.random().toString(36).substring(2, 10);
+    return randomString(8);
   }
 }
 /**
@@ -288,13 +289,7 @@ const SHORT_CODE_ALPHABET =
 
 async function generateShortCode(length = 6): Promise<string> {
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    let code = '';
-    for (let i = 0; i < length; i += 1) {
-      code +=
-        SHORT_CODE_ALPHABET[
-          Math.floor(Math.random() * SHORT_CODE_ALPHABET.length)
-        ];
-    }
+    const code = randomString(length, SHORT_CODE_ALPHABET);
     const [taken] = await db
       .select({ id: snippets.id })
       .from(snippets)

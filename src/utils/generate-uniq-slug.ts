@@ -1,3 +1,5 @@
+import { randomString } from './random-string';
+
 export function generateUniqSlug(
   existingSnippets: { slug?: string }[],
 ): string {
@@ -11,7 +13,7 @@ export function generateUniqSlug(
   let attempt = 0;
 
   do {
-    const randomStr = Math.random().toString(36).substring(2, 8);
+    const randomStr = randomString(6);
     slug = attempt === 0 ? randomStr : `${randomStr}-${attempt}`;
     attempt++;
 
