@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Alert,
   Box,
@@ -40,7 +40,7 @@ import EditorSidebar from './EditorSidebar';
 import EditorStatusBar from './EditorStatusBar';
 import { useRunner } from '../../../features/run-code';
 import {
-  useSnippetById,
+  openSnippet,
   generateSnippetName,
   createSnippet,
   toSnippetLanguage,
@@ -56,6 +56,9 @@ import { useAuthModal } from '../../../features/auth';
 export default function EditorPage() {
   const { id } = useParams();
   const snippetId = id ? Number(id) : null;
+  // Короткий код из ссылки: по нему открывается чужой сниппет «по ссылке».
+  const [searchParams] = useSearchParams();
+  const shortCode = searchParams.get('code');
   const trpc = useTRPCClient();
   const navigate = useNavigate();
   const auth = useAuthModal();
@@ -142,12 +145,12 @@ export default function EditorPage() {
   // --- Данные -------------------------------------------------------------
   /** Загрузка сниппета по ID (только для существующих). */
   const snippetQuery = useQuery({
-    queryKey: ['v2-editor-snippet', snippetId],
+    queryKey: ['v2-editor-snippet', snippetId, shortCode],
     queryFn: async () => {
       // Последнее сохранение могло уйти при закрытии редактора и ещё не
       // закончиться — иначе прочитали бы код, который вот-вот устареет.
       await waitForPendingSaves(snippetId as number);
-      return useSnippetById(trpc, snippetId as number);
+      return openSnippet(trpc, snippetId as number, shortCode);
     },
     enabled: snippetId != null,
     retry: false,
