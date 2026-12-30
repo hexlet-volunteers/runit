@@ -1,4 +1,3 @@
-import SettingRow from './SettingRow';
 import {
   Badge,
   Card,
@@ -9,6 +8,7 @@ import {
   Switch,
   Text,
 } from '@mantine/core';
+import SettingRow from './SettingRow';
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,

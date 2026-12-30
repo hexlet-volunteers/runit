@@ -56,12 +56,7 @@ export default function EmbedOutput({
             flexShrink: 0,
           }}
         >
-          <Text
-            fz={10}
-            fw={700}
-            c={colors.dim}
-            style={{ letterSpacing: 1 }}
-          >
+          <Text fz={10} fw={700} c={colors.dim} style={{ letterSpacing: 1 }}>
             РЕЗУЛЬТАТ
           </Text>
         </Box>
@@ -92,19 +87,11 @@ export default function EmbedOutput({
         }}
       >
         <Group justify="space-between" mb={4}>
-          <Text
-            fz={10}
-            fw={700}
-            c={colors.dim}
-            style={{ letterSpacing: 1 }}
-          >
+          <Text fz={10} fw={700} c={colors.dim} style={{ letterSpacing: 1 }}>
             РЕЗУЛЬТАТ
           </Text>
 
-          <Text
-            fz={10}
-            c={result.exitCode === 0 ? colors.ok : colors.error}
-          >
+          <Text fz={10} c={result.exitCode === 0 ? colors.ok : colors.error}>
             exit {result.exitCode} · {Math.round(result.durationMs)} мс
           </Text>
         </Group>
@@ -121,7 +108,6 @@ export default function EmbedOutput({
             <span style={{ color: colors.dim }}>(нет вывода)</span>
           ) : (
             result.lines.map((line, index) => (
-              // eslint-disable-next-line react/no-array-index-key
               <div
                 key={index}
                 style={{

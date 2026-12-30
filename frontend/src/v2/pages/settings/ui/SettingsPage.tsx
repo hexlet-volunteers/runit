@@ -1,9 +1,4 @@
-import {
-  Box,
-  Container,
-  Tabs,
-  Title,
-} from '@mantine/core';
+import { Box, Container, Tabs, Title } from '@mantine/core';
 
 import { AppHeader } from '../../../widgets/header';
 import { AppFooter } from '../../../widgets/footer';
@@ -17,7 +12,9 @@ import AccountTab from './AccountTab';
  */
 export default function SettingsPage() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
       <AppHeader />
       <Container size="lg" py="xl" style={{ width: '100%' }}>
         <Box maw={760} mx="auto">

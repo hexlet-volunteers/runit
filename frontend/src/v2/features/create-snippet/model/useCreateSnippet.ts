@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
-import { useSession } from '../../../entities/user';
 import { useTRPCClient } from '../../../shared/api';
 import {
   SNIPPETS_QUERY_KEY,
@@ -28,7 +27,6 @@ export default function useCreateSnippet({ opened, onClose }: Props) {
   const trpc = useTRPCClient();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { user } = useSession();
 
   const [name, setName] = useState('');
   const [language, setLanguage] = useState('javascript');

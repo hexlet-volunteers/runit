@@ -32,7 +32,9 @@ describe('песочница', () => {
 describe('обновление', () => {
   test('набор текста не перезагружает iframe на каждый символ', () => {
     vi.useFakeTimers();
-    const { rerender } = render(<HtmlPreview language="html" code="<p>1</p>" />);
+    const { rerender } = render(
+      <HtmlPreview language="html" code="<p>1</p>" />,
+    );
     const before = frame().srcdoc;
 
     rerender(<HtmlPreview language="html" code="<p>12</p>" />);

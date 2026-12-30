@@ -39,7 +39,9 @@ export default function LegacyLinkRedirect({
 
   if (shortCode) {
     const path =
-      target === 'embed' ? embedPath({ shortCode }) : snippetPath({ shortCode });
+      target === 'embed'
+        ? embedPath({ shortCode })
+        : snippetPath({ shortCode });
     // replace: кнопка «назад» не должна возвращать на страницу-переходник.
     return <Navigate to={path} replace />;
   }

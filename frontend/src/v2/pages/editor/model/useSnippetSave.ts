@@ -142,20 +142,17 @@ export default function useSnippetSave(
   }, []);
 
   /** Сообщает об ошибке один раз на серию и переводит статус в «не сохранено». */
-  const reportFailure = useCallback(
-    (message: string, retryable: boolean) => {
-      if (!retryable) blockedRef.current = true;
-      setSaveStatus('unsaved');
-      if (notifiedRef.current) return;
-      notifiedRef.current = true;
-      notifications.show({
-        message,
-        color: 'red',
-        autoClose: retryable ? 5000 : 8000,
-      });
-    },
-    [],
-  );
+  const reportFailure = useCallback((message: string, retryable: boolean) => {
+    if (!retryable) blockedRef.current = true;
+    setSaveStatus('unsaved');
+    if (notifiedRef.current) return;
+    notifiedRef.current = true;
+    notifications.show({
+      message,
+      color: 'red',
+      autoClose: retryable ? 5000 : 8000,
+    });
+  }, []);
 
   /**
    * Сохраняет сниппет (создаёт или обновляет) через API.

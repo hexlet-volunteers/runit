@@ -1,4 +1,13 @@
-import { Alert, Box, Container, Paper, Stack, Tabs, Text, Title } from '@mantine/core';
+import {
+  Alert,
+  Box,
+  Container,
+  Paper,
+  Stack,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core';
 import { useSearchParams } from 'react-router';
 import { AppFooter } from '../../../widgets/footer';
 import { AppHeader } from '../../../widgets/header';
@@ -46,7 +55,9 @@ export default function LegalPage() {
   const missing = missingOperatorFields();
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
       <AppHeader />
       <Container size="lg" py={40} style={{ flex: 1, width: '100%' }}>
         <Box maw={900} mx="auto">
@@ -60,10 +71,15 @@ export default function LegalPage() {
              * выполняет требования ст. 18.1 ч. 2. Прятать это в TODO нельзя —
              * незаполненное поле уедет в прод незамеченным.
              */
-            <Alert color="red" radius="md" mt="lg" title="Документы не готовы к публикации">
+            <Alert
+              color="red"
+              radius="md"
+              mt="lg"
+              title="Документы не готовы к публикации"
+            >
               <Text size="sm">
-                Не заполнены реквизиты оператора: {missing.join(', ')}. Укажите их
-                в файле{' '}
+                Не заполнены реквизиты оператора: {missing.join(', ')}. Укажите
+                их в файле{' '}
                 <Text span ff="monospace" size="sm">
                   frontend/src/v2/pages/legal/content/operator.ts
                 </Text>{' '}
@@ -88,7 +104,8 @@ export default function LegalPage() {
                   {document.title}
                 </Title>
                 <Text c="dimmed" size="sm" mt={6}>
-                  Версия {document.version} · редакция от {document.revisionDate}
+                  Версия {document.version} · редакция от{' '}
+                  {document.revisionDate}
                 </Text>
                 {document.lead && (
                   <Text c="dark.6" mt="md" style={{ lineHeight: 1.65 }}>

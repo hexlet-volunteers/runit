@@ -15,13 +15,11 @@ import {
   Title,
 } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { useSession } from '../../../entities/user';
-import { useUserByUsername } from '../../../entities/user';
+import { useSession, getUserByUsername } from '../../../entities/user';
 import { useTRPCClient } from '../../../shared/api';
 import { AppHeader } from '../../../widgets/header';
-import { initialsOf } from '../../../shared/lib';
+import { initialsOf, plural } from '../../../shared/lib';
 import { AppFooter } from '../../../widgets/footer';
-import { plural } from '../../../shared/lib';
 import { getPublicSnippetsByUsername } from '../../../entities/snippet';
 import NotFoundState from './NotFoundState';
 import SnippetCard from './SnippetCard';
@@ -64,7 +62,7 @@ export default function ProfilePage() {
 
   const userQuery = useQuery({
     queryKey: ['v2', 'user', username],
-    queryFn: () => useUserByUsername(trpc, username),
+    queryFn: () => getUserByUsername(trpc, username),
     retry: false,
   });
 

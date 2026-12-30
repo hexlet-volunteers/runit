@@ -18,7 +18,13 @@ import { AppHeader } from '../../../widgets/header';
 import { AppFooter } from '../../../widgets/footer';
 import { langMeta } from '../../../shared/theme';
 import { useSession } from '../../../entities/user';
-import { SnippetCard, EmptyState, BulkBar, useManageSnippets, useSnippetFilter } from '../../../features/manage-snippets';
+import {
+  SnippetCard,
+  EmptyState,
+  BulkBar,
+  useManageSnippets,
+  useSnippetFilter,
+} from '../../../features/manage-snippets';
 import { NewSnippetModal } from '../../../features/create-snippet';
 import { SearchIcon } from '../../../shared/ui';
 
@@ -61,7 +67,9 @@ export default function DashboardPage() {
   } = useManageSnippets();
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
       <AppHeader />
 
       <Box component="main" py={40} style={{ flex: 1, background: '#f8f9fa' }}>
@@ -77,7 +85,9 @@ export default function DashboardPage() {
                 </Badge>
               )}
             </Group>
-            <Button onClick={() => setModalOpened(true)}>+ Новый сниппет</Button>
+            <Button onClick={() => setModalOpened(true)}>
+              + Новый сниппет
+            </Button>
           </Group>
 
           {isLoading && (
@@ -91,7 +101,9 @@ export default function DashboardPage() {
             <Center py={80}>
               <Stack align="center" gap="sm">
                 <Text fw={600}>
-                  {isPaused ? 'Нет соединения' : 'Не удалось загрузить сниппеты'}
+                  {isPaused
+                    ? 'Нет соединения'
+                    : 'Не удалось загрузить сниппеты'}
                 </Text>
                 <Text c="dimmed" fz="sm" ta="center">
                   {isPaused
@@ -136,7 +148,9 @@ export default function DashboardPage() {
                   <Chip
                     key={key}
                     checked={langFilter === key}
-                    onChange={() => setLangFilter(langFilter === key ? 'all' : key)}
+                    onChange={() =>
+                      setLangFilter(langFilter === key ? 'all' : key)
+                    }
                     variant="light"
                     radius="xl"
                   >
@@ -161,13 +175,16 @@ export default function DashboardPage() {
 
               {visibleSnippets.length === 0 ? (
                 <Center py={64}>
-                  <Text c="dimmed">Ничего не найдено — попробуйте изменить фильтры.</Text>
+                  <Text c="dimmed">
+                    Ничего не найдено — попробуйте изменить фильтры.
+                  </Text>
                 </Center>
               ) : (
                 <Box
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                    gridTemplateColumns:
+                      'repeat(auto-fill, minmax(280px, 1fr))',
                     gap: 16,
                   }}
                 >
@@ -175,7 +192,7 @@ export default function DashboardPage() {
                     <SnippetCard
                       key={snippet.id}
                       snippet={snippet}
-                      username={user!.username}
+                      username={user?.username ?? ''}
                       selected={selectedIds.includes(snippet.id)}
                       onToggleSelect={() => toggleSelect(snippet.id)}
                       onDelete={() => deleteMutation.mutate(snippet.id)}
@@ -189,7 +206,10 @@ export default function DashboardPage() {
       </Box>
 
       <BulkBar count={selectedIds.length} onClear={clearSelection} />
-      <NewSnippetModal opened={modalOpened} onClose={() => setModalOpened(false)} />
+      <NewSnippetModal
+        opened={modalOpened}
+        onClose={() => setModalOpened(false)}
+      />
 
       <AppFooter />
     </div>

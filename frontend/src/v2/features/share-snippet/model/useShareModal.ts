@@ -47,9 +47,7 @@ export function useShareModal({
 
   const parsedHeight = Number(height);
   const safeHeight =
-    Number.isFinite(parsedHeight) && parsedHeight > 0
-      ? parsedHeight
-      : 380;
+    Number.isFinite(parsedHeight) && parsedHeight > 0 ? parsedHeight : 380;
 
   const embedSrc = embedUrl(linkSource, {
     theme,

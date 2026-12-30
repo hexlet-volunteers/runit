@@ -6,4 +6,4 @@ export type Meta = {
   label: string;
   dot: string;
   runnable: boolean;
-}
+};

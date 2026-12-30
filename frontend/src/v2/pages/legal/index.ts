@@ -1,1 +1,1 @@
-export { default } from './ui/LegalPage'
+export { default } from './ui/LegalPage';

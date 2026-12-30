@@ -19,7 +19,8 @@ export function relativeDate(input: string | Date | null | undefined): string {
     return `${minutes} ${plural(minutes, ['минуту', 'минуты', 'минут'])} назад`;
   }
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} ${plural(hours, ['час', 'часа', 'часов'])} назад`;
+  if (hours < 24)
+    return `${hours} ${plural(hours, ['час', 'часа', 'часов'])} назад`;
   const days = Math.floor(hours / 24);
   if (days === 1) return 'вчера';
   if (days < 7) return `${days} ${plural(days, ['день', 'дня', 'дней'])} назад`;
@@ -36,7 +37,9 @@ export function relativeDate(input: string | Date | null | undefined): string {
       : `${months} ${plural(months, ['месяц', 'месяца', 'месяцев'])} назад`;
   }
   const years = Math.floor(months / 12);
-  return years === 1 ? 'год назад' : `${years} ${plural(years, ['год', 'года', 'лет'])} назад`;
+  return years === 1
+    ? 'год назад'
+    : `${years} ${plural(years, ['год', 'года', 'лет'])} назад`;
 }
 
 /**

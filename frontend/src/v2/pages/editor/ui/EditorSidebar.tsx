@@ -1,24 +1,16 @@
-import {
-  ActionIcon,
-  Box,
-  Group,
-  Text,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Box, Group, Text, Tooltip } from '@mantine/core';
 
 import SectionLabel from './SectionLabel';
-import {
-  IconPlus,
-} from '../../../shared/ui';
+import { IconPlus } from '../../../shared/ui';
 import { runtimeLabel } from '../../../shared/theme';
-import { type Meta } from '..'
+import { type Meta } from '..';
 
 export type EditorSidebarProps = {
-  meta: Meta,
-  language: string,
-  fileName: string,
-  setPackageOpened: (v: boolean) => void
-}
+  meta: Meta;
+  language: string;
+  fileName: string;
+  setPackageOpened: (v: boolean) => void;
+};
 
 export default function EditorSidebar(props: EditorSidebarProps) {
   const { meta, language, fileName, setPackageOpened } = props;
@@ -61,7 +53,11 @@ export default function EditorSidebar(props: EditorSidebarProps) {
             borderRadius: 8,
           }}
         >
-          <Box w={8} h={8} style={{ borderRadius: '50%', background: meta.dot }} />
+          <Box
+            w={8}
+            h={8}
+            style={{ borderRadius: '50%', background: meta.dot }}
+          />
           <Text ff="monospace" fz="sm" fw={600} c="blue.7">
             {fileName}
           </Text>
@@ -97,5 +93,5 @@ export default function EditorSidebar(props: EditorSidebarProps) {
         {runtimeLabel(language)}
       </Text>
     </Box>
-  )
+  );
 }

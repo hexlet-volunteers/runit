@@ -11,7 +11,17 @@ import { type RunnerStatus, unavailableReason } from './useRunnerStatus';
  */
 
 const status = (over: Partial<RunnerStatus> = {}): RunnerStatus => ({
-  languages: ['python', 'php', 'ruby', 'java', 'typescript', 'go', 'cpp', 'sql', 'bash'],
+  languages: [
+    'python',
+    'php',
+    'ruby',
+    'java',
+    'typescript',
+    'go',
+    'cpp',
+    'sql',
+    'bash',
+  ],
   available: true,
   message: null,
   ...over,
@@ -21,14 +31,20 @@ describe('когда предупреждать', () => {
   test('серверный язык на стенде без раннера — предупреждаем словами сервера', () => {
     const reason = unavailableReason(
       'php',
-      status({ available: false, message: 'Серверное исполнение сейчас недоступно.' }),
+      status({
+        available: false,
+        message: 'Серверное исполнение сейчас недоступно.',
+      }),
     );
 
     expect(reason).toBe('Серверное исполнение сейчас недоступно.');
   });
 
   test('сервер молчит о причине — объясняем сами', () => {
-    const reason = unavailableReason('python', status({ available: false, message: null }));
+    const reason = unavailableReason(
+      'python',
+      status({ available: false, message: null }),
+    );
 
     expect(reason).toContain('не запустится');
   });

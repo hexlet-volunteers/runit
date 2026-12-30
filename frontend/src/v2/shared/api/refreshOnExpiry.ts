@@ -50,7 +50,7 @@ const requestRefresh = async (): Promise<boolean> => {
     };
     const csrfToken = payload.result?.data?.csrfToken;
     // Вместе с сессией сервер выдаёт новый CSRF-токен — без него следующая
-        // мутация получит 403.
+    // мутация получит 403.
     if (csrfToken) setCsrfToken(csrfToken);
 
     return true;
@@ -92,7 +92,8 @@ export const fetchWithRefresh: typeof fetch = async (input, init) => {
 
   const response = await request();
 
-  const url = typeof input === 'string' ? input : String((input as Request).url ?? input);
+  const url =
+    typeof input === 'string' ? input : String((input as Request).url ?? input);
   if (response.status !== 401 || isAuthCall(url)) {
     return response;
   }

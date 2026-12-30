@@ -96,7 +96,7 @@ export default function useSnippetFilter() {
 
   const hasAny = mySnippets.length > 0;
 
-  return { 
+  return {
     hasAny,
     visibleSnippets,
     search,

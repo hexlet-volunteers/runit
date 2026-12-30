@@ -1,10 +1,19 @@
 import { Link } from 'react-router';
-import { ActionIcon, Anchor, Box, Checkbox, Group, Menu, Paper, Text } from '@mantine/core';
+import {
+  ActionIcon,
+  Anchor,
+  Box,
+  Checkbox,
+  Group,
+  Menu,
+  Paper,
+  Text,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { langMeta } from '../../../shared/theme';
 import { relativeDate, snippetUrl } from '../../../shared/lib';
 import { DotsIcon } from '../../../shared/ui';
-import { type SnippetCardProps } from '..'
+import { type SnippetCardProps } from '..';
 
 /** Карточка сниппета в дашборде: имя, язык, дата, чекбокс, меню (открыть/копировать/удалить). */
 export default function SnippetCard({
@@ -47,16 +56,20 @@ export default function SnippetCard({
           : { message: 'Ссылка скопирована', color: 'blue' },
       );
     } catch {
-      notifications.show({ message: `Не удалось скопировать: ${url}`, color: 'red' });
+      notifications.show({
+        message: `Не удалось скопировать: ${url}`,
+        color: 'red',
+      });
     }
   };
 
   /** Запрашивает подтверждение и вызывает onDelete. */
   const handleDelete = () => {
     // eslint-disable-next-line no-alert
-    if (window.confirm(`Удалить сниппет «${snippet.name}»? Это действие необратимо.`)) {
-      onDelete();
-    }
+    const confirmed = window.confirm(
+      `Удалить сниппет «${snippet.name}»? Это действие необратимо.`,
+    );
+    if (confirmed) onDelete();
   };
 
   return (
@@ -112,7 +125,11 @@ export default function SnippetCard({
         </Text>
         <Menu position="bottom-end" width={200} radius="md">
           <Menu.Target>
-            <ActionIcon variant="subtle" color="gray" aria-label="Действия со сниппетом">
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              aria-label="Действия со сниппетом"
+            >
               <DotsIcon />
             </ActionIcon>
           </Menu.Target>

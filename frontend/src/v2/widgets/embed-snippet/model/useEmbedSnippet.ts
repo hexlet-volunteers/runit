@@ -96,6 +96,8 @@ export function useEmbedSnippet() {
       autoRunRef.current = true;
       void run(snippet as Snippet, snippet.code);
     }
+    // run пересоздаётся на каждый рендер, а автозапуск нужен один раз.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autorun, snippet]);
 
   return {

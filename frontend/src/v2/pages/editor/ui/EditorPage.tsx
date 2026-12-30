@@ -19,9 +19,9 @@ import MonacoEditor, { type OnMount } from '@monaco-editor/react';
 import { useTRPCClient } from '../../../shared/api';
 import { monacoLanguage, useEditorPrefs } from '../../../shared/lib';
 import { editorColors, langMeta, runtimeLabel } from '../../../shared/theme';
-import { useSession } from '../../../entities/user';
+import { useSession, getUserById } from '../../../entities/user';
 
-import { ConsolePanel } from '../../../features/run-code';
+import { ConsolePanel, useRunner } from '../../../features/run-code';
 import { isPreviewLanguage } from '../../../shared/runner/preview';
 import { unavailableReason, useRunnerStatus } from '../../../shared/runner';
 import { ShareModal } from '../../../features/share-snippet';
@@ -31,20 +31,18 @@ import {
   FILE_NAME_BY_LANGUAGE,
   STARTER_CODE,
   SAVE_STATUS_META,
-  useSaveHotkey,
-  useSnippetSave,
-} from '..';
+} from '../lib/constants';
+import { useSnippetSave } from '../model';
+import useSaveHotkey from '../model/useSaveHotkey';
 import EditorHeader from './EditorHeader';
 import EditorSidebar from './EditorSidebar';
 import EditorStatusBar from './EditorStatusBar';
-import { useRunner } from '../../../features/run-code';
 import {
-  useSnippetById,
+  getSnippetById,
   generateSnippetName,
   createSnippet,
   toSnippetLanguage,
 } from '../../../entities/snippet';
-import { useUserById } from '../../../entities/user';
 import { useAuthModal } from '../../../features/auth';
 
 // Экран редактора Runit v2 (docs/design/editor.png).
@@ -136,7 +134,7 @@ export default function EditorPage() {
   /** Загрузка сниппета по ID (только для существующих). */
   const snippetQuery = useQuery({
     queryKey: ['v2-editor-snippet', snippetId],
-    queryFn: () => useSnippetById(trpc, snippetId as number),
+    queryFn: () => getSnippetById(trpc, snippetId as number),
     enabled: snippetId != null,
     retry: false,
   });
@@ -149,7 +147,7 @@ export default function EditorPage() {
     // не быть владельца. skipToken вместо `enabled`: с `enabled` условие и
     // queryFn связаны только на словах, и число приходилось обещать
     // компилятору через `as number`. Здесь тип сужает сама проверка.
-    queryFn: ownerId == null ? skipToken : () => useUserById(trpc, ownerId),
+    queryFn: ownerId == null ? skipToken : () => getUserById(trpc, ownerId),
   });
 
   /** Генерация имени для нового черновика (только для новых сниппетов). */
@@ -241,7 +239,7 @@ export default function EditorPage() {
       setSlug(snippetQuery.data.slug);
       setSaveStatus('saved');
     }
-  }, [snippetId, snippetQuery.data]);
+  }, [snippetId, snippetQuery.data, createdHereRef, setSlug, setSaveStatus]);
 
   /** Установка имени из сгенерированного draft-имени для нового сниппета. */
   useEffect(() => {
@@ -354,8 +352,8 @@ export default function EditorPage() {
       {runnerBlocked && (
         <Alert color="yellow" radius={0} py={8}>
           <Text fz="sm">
-            {runnerBlocked} Запускать можно JavaScript (выполняется в браузере) и
-            HTML/CSS (превью).
+            {runnerBlocked} Запускать можно JavaScript (выполняется в браузере)
+            и HTML/CSS (превью).
           </Text>
         </Alert>
       )}
@@ -392,7 +390,10 @@ export default function EditorPage() {
           onChange={(value) => setMobilePane(value as 'code' | 'output')}
           data={[
             { value: 'code', label: 'Код' },
-            { value: 'output', label: isPreviewLanguage(language) ? 'Превью' : 'Консоль' },
+            {
+              value: 'output',
+              label: isPreviewLanguage(language) ? 'Превью' : 'Консоль',
+            },
           ]}
         />
       )}
@@ -421,91 +422,99 @@ export default function EditorPage() {
             minHeight: 0,
           }}
         >
-        <div
-          style={{
-            flex: 1,
-            minWidth: 0,
-            minHeight: 0,
-            display: isMobile && mobilePane !== 'code' ? 'none' : 'flex',
-            flexDirection: 'column',
-            background: editorColors.bg,
-          }}
-        >
-          <Box
+          <div
             style={{
-              height: 40,
-              flexShrink: 0,
-              display: 'flex',
-              background: editorColors.panel,
-              borderBottom: `1px solid ${editorColors.border}`,
+              flex: 1,
+              minWidth: 0,
+              minHeight: 0,
+              display: isMobile && mobilePane !== 'code' ? 'none' : 'flex',
+              flexDirection: 'column',
+              background: editorColors.bg,
             }}
           >
             <Box
-              px="lg"
               style={{
+                height: 40,
+                flexShrink: 0,
                 display: 'flex',
-                alignItems: 'center',
-                background: editorColors.bg,
-                borderTop: `2px solid ${editorColors.accent}`,
-                borderRight: `1px solid ${editorColors.border}`,
+                background: editorColors.panel,
+                borderBottom: `1px solid ${editorColors.border}`,
               }}
             >
-              <Text ff="monospace" fz={13} style={{ color: editorColors.text }}>
-                {fileName}
-              </Text>
+              <Box
+                px="lg"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  background: editorColors.bg,
+                  borderTop: `2px solid ${editorColors.accent}`,
+                  borderRight: `1px solid ${editorColors.border}`,
+                }}
+              >
+                <Text
+                  ff="monospace"
+                  fz={13}
+                  style={{ color: editorColors.text }}
+                >
+                  {fileName}
+                </Text>
+              </Box>
             </Box>
-          </Box>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <MonacoEditor
-              theme="vs-dark"
-              language={monacoLanguage(language)}
-              value={code}
-              onChange={(value) => {
-                setCode(value ?? '');
-                markDirty();
-              }}
-              onMount={handleEditorMount}
-              loading={<Loader color={editorColors.accent} />}
-              options={{
-                readOnly: isForeign,
-                fontSize: prefs.fontSize,
-                fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-                minimap: { enabled: false },
-                tabSize: 2,
-                insertSpaces: prefs.tabSpaces,
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-                padding: { top: 14 },
-                renderLineHighlight: 'line',
-              }}
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <MonacoEditor
+                theme="vs-dark"
+                language={monacoLanguage(language)}
+                value={code}
+                onChange={(value) => {
+                  setCode(value ?? '');
+                  markDirty();
+                }}
+                onMount={handleEditorMount}
+                loading={<Loader color={editorColors.accent} />}
+                options={{
+                  readOnly: isForeign,
+                  fontSize: prefs.fontSize,
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  minimap: { enabled: false },
+                  tabSize: 2,
+                  insertSpaces: prefs.tabSpaces,
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true,
+                  padding: { top: 14 },
+                  renderLineHighlight: 'line',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* --- Консоль/ввод: справа ~25%, снизу ~40% высоты, на мобильном — во всю ширину --- */}
+          <div
+            style={
+              isMobile
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    display: mobilePane === 'output' ? 'block' : 'none',
+                  }
+                : consoleAtBottom
+                  ? { height: '40%', flexShrink: 0, minHeight: 180 }
+                  : { width: '25%', flexShrink: 0, minWidth: 260 }
+            }
+          >
+            <ConsolePanel
+              tab={tab}
+              onTabChange={setTab}
+              lines={lines}
+              running={running}
+              stdin={stdin}
+              onStdinChange={setStdin}
+              onClear={clearLines}
+              language={language}
+              code={code}
+              runKey={runKey}
+              runtime={runtimeLabel(language)}
             />
           </div>
-        </div>
-
-        {/* --- Консоль/ввод: справа ~25%, снизу ~40% высоты, на мобильном — во всю ширину --- */}
-        <div
-          style={
-            isMobile
-              ? { flex: 1, minWidth: 0, display: mobilePane === 'output' ? 'block' : 'none' }
-              : consoleAtBottom
-                ? { height: '40%', flexShrink: 0, minHeight: 180 }
-                : { width: '25%', flexShrink: 0, minWidth: 260 }
-          }
-        >
-          <ConsolePanel
-            tab={tab}
-            onTabChange={setTab}
-            lines={lines}
-            running={running}
-            stdin={stdin}
-            onStdinChange={setStdin}
-            onClear={clearLines}
-            language={language}
-            code={code}
-            runKey={runKey}
-            runtime={runtimeLabel(language)}
-          />
-        </div>
         </div>
       </div>
 

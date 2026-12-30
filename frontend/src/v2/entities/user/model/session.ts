@@ -1,7 +1,4 @@
-import {
-  createContext,
-  useContext,
-} from 'react';
+import { createContext, useContext } from 'react';
 import type { SessionContextValue } from '..';
 
 export const SessionContext = createContext<SessionContextValue | null>(null);

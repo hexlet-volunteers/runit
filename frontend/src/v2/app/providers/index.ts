@@ -1,2 +1,2 @@
 export { SessionProvider } from './SessionProvider';
-export { AuthModalProvider } from './AuthModalProvider'
+export { AuthModalProvider } from './AuthModalProvider';

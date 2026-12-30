@@ -46,7 +46,10 @@ describe('validateSnippetDraft', () => {
   });
 
   test('слишком большой код отвергается до отправки', () => {
-    const message = validateSnippetDraft('имя', 'x'.repeat(MAX_CODE_LENGTH + 1));
+    const message = validateSnippetDraft(
+      'имя',
+      'x'.repeat(MAX_CODE_LENGTH + 1),
+    );
     expect(message).toContain('символов');
     expect(validateSnippetDraft('имя', 'x'.repeat(MAX_CODE_LENGTH))).toBeNull();
   });

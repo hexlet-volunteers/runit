@@ -28,9 +28,12 @@ const params = { language: 'python' as const, code: 'print(1)' };
 
 describe('сбой связи', () => {
   test('сервер не отвечает — говорим про связь, а не про раннер', async () => {
-    const out = await runOnServer(clientThatThrows(new TypeError('fetch failed')), params);
+    const out = await runOnServer(
+      clientThatThrows(new TypeError('fetch failed')),
+      params,
+    );
 
-    const text = out.lines[0].text;
+    const { text } = out.lines[0];
     expect(text).toContain('связаться с сервером');
     expect(text).not.toContain('исполнения недоступен');
     expect(out.exitCode).toBe(1);
@@ -64,7 +67,8 @@ describe('ответ сервера', () => {
         run: {
           mutate: async () => ({
             status: 'unavailable' as const,
-            message: 'Серверное исполнение сейчас недоступно. Попробуйте позже.',
+            message:
+              'Серверное исполнение сейчас недоступно. Попробуйте позже.',
             exitCode: null,
           }),
         },

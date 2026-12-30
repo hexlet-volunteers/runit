@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { runCode, type ConsoleLine } from '../../../shared/runner';
 import { isPreviewLanguage } from '../../../shared/runner/preview';
 import { useTRPCClient } from '../../../shared/api';
@@ -15,7 +10,7 @@ import { type OutputTab } from '..';
  * Регистрирует глобальный хоткей Ctrl+Enter. Внутри редактора кода работает
  * команда Monaco (EditorPage), здесь такие события пропускаются — иначе одно
  * нажатие давало бы два запуска (#879).
- *  
+ *
  * @param code — текущий код в редакторе
  * @param language — текущий язык
  *
@@ -112,5 +107,16 @@ export default function useRunner(code: string, language: string) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  return { running, lines, stdin, runRef, setStdin, tab, setTab, runKey, handleRun, clearLines: () => setLines([]) };
+  return {
+    running,
+    lines,
+    stdin,
+    runRef,
+    setStdin,
+    tab,
+    setTab,
+    runKey,
+    handleRun,
+    clearLines: () => setLines([]),
+  };
 }

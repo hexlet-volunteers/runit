@@ -1,20 +1,21 @@
 import { Link } from 'react-router';
-import {
-  Box,
-  Card,
-  Group,
-  Text,
-} from '@mantine/core';
+import { Box, Card, Group, Text } from '@mantine/core';
 import { langMeta } from '../../../shared/theme';
 import { relativeDate, snippetPath } from '../../../shared/lib';
-import { type Snippet } from '../../../entities/snippet'
+import { type Snippet } from '../../../entities/snippet';
 
 /**
  * Карточка сниппета в профиле пользователя.
  * Отображает название, язык, дату обновления.
  * Вся карточка — ссылка на сниппет: короткая, если у него есть shortCode.
  */
-export default function SnippetCard({ snippet, username }: { snippet: Snippet; username: string }) {
+export default function SnippetCard({
+  snippet,
+  username,
+}: {
+  snippet: Snippet;
+  username: string;
+}) {
   const meta = langMeta[snippet.language] ?? {
     label: snippet.language,
     dot: '#adb5bd',
@@ -26,7 +27,11 @@ export default function SnippetCard({ snippet, username }: { snippet: Snippet; u
       radius="lg"
       p="lg"
       component={Link}
-      to={snippetPath({ shortCode: snippet.shortCode, username, slug: snippet.slug })}
+      to={snippetPath({
+        shortCode: snippet.shortCode,
+        username,
+        slug: snippet.slug,
+      })}
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
       <Group justify="space-between" wrap="nowrap" mb="sm">

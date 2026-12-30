@@ -51,12 +51,15 @@ export default function SharePage() {
   const { username = '', slug = '', shortCode } = useParams();
   const navigate = useNavigate();
   const trpc = useTRPCClient();
-  const { user, isGuest } = useSession();
+  const { isGuest } = useSession();
   const auth = useAuthModal();
 
   // Источник данных зависит от вида ссылки: короткая /s/:code или /s/:user/:slug.
   const byShortCode = useSnippetByShortCode(shortCode);
-  const bySlug = useSnippetBySlug(shortCode ? '' : username, shortCode ? '' : slug);
+  const bySlug = useSnippetBySlug(
+    shortCode ? '' : username,
+    shortCode ? '' : slug,
+  );
   const {
     data: snippet,
     isLoading,

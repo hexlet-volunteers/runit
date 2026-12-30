@@ -6,7 +6,12 @@ import { RunitLogo } from '../../shared/ui';
 /** Компонент подвала сайта с навигационными ссылками и копирайтом. */
 export default function AppFooter() {
   return (
-    <Box component="footer" py={28} mt="auto" style={{ borderTop: '1px solid #e9ecef', background: '#fff' }}>
+    <Box
+      component="footer"
+      py={28}
+      mt="auto"
+      style={{ borderTop: '1px solid #e9ecef', background: '#fff' }}
+    >
       <Container size="lg">
         <Group justify="space-between" wrap="wrap">
           <Group gap={10}>

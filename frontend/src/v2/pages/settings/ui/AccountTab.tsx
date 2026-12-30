@@ -11,9 +11,9 @@ import {
   Text,
   Tooltip,
 } from '@mantine/core';
-import { useTRPCClient } from '../../../shared/api';
 import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
+import { useTRPCClient } from '../../../shared/api';
 import { useSession, deleteUser } from '../../../entities/user';
 import ChangePasswordModal from './ChangePasswordModal';
 
@@ -27,7 +27,10 @@ export default function AccountTab() {
 
   /** Мутация удаления аккаунта и всех сниппетов. TODO(#834): каскадная очистка. */
   const deleteMutation = useMutation({
-    mutationFn: () => deleteUser(trpc, user!.id),
+    mutationFn: async () => {
+      if (!user) throw new Error('Нет активной сессии');
+      return deleteUser(trpc, user.id);
+    },
     onSuccess: () => {
       notifications.show({ message: 'Аккаунт удалён', color: 'gray' });
       logout();

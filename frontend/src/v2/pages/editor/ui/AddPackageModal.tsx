@@ -14,7 +14,11 @@ import {
 
 /** Статичный список популярных npm-пакетов для демонстрации. */
 const POPULAR_PACKAGES = [
-  { name: 'lodash', version: '4.17.21', description: 'Утилиты для работы с данными' },
+  {
+    name: 'lodash',
+    version: '4.17.21',
+    description: 'Утилиты для работы с данными',
+  },
   { name: 'axios', version: '1.7.2', description: 'HTTP-клиент' },
   { name: 'dayjs', version: '1.11.11', description: 'Даты и время, 2 КБ' },
   { name: 'zod', version: '3.23.8', description: 'Валидация схем' },
@@ -67,7 +71,12 @@ export default function AddPackageModal({ opened, onClose }: Props) {
                 </Text>
               </div>
               <Tooltip label="В разработке (#823/#824)" withArrow>
-                <Button variant="outline" size="xs" data-disabled onClick={(e) => e.preventDefault()}>
+                <Button
+                  variant="outline"
+                  size="xs"
+                  data-disabled
+                  onClick={(e) => e.preventDefault()}
+                >
                   Установить
                 </Button>
               </Tooltip>

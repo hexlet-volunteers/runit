@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 
 import { useTRPCClient } from '../../../shared/api';
-import { deleteSnippet, createExampleSnippet } from '..';
+import { createExampleSnippet } from '../api/createExampleSnippet';
+import { deleteSnippet } from '../api/deleteSnippet';
 import { SNIPPETS_QUERY_KEY } from '../../../entities/snippet';
 
 /**
@@ -28,7 +29,10 @@ export default function useManageSnippets() {
       notifications.show({ message: 'Сниппет удалён', color: 'blue' });
     },
     onError: () => {
-      notifications.show({ message: 'Не удалось удалить сниппет', color: 'red' });
+      notifications.show({
+        message: 'Не удалось удалить сниппет',
+        color: 'red',
+      });
     },
   });
 
@@ -39,7 +43,10 @@ export default function useManageSnippets() {
       navigate(`/editor/${created.id}`);
     },
     onError: () => {
-      notifications.show({ message: 'Не удалось создать сниппет', color: 'red' });
+      notifications.show({
+        message: 'Не удалось создать сниппет',
+        color: 'red',
+      });
     },
   });
 
@@ -51,7 +58,7 @@ export default function useManageSnippets() {
 
   const clearSelection = () => setSelectedIds([]);
 
-  return { 
+  return {
     deleteMutation,
     createExampleMutation,
     selectedIds,

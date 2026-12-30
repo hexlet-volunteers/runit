@@ -11,7 +11,9 @@ import TerminalCard from './TerminalCard';
 /** Страница 404 с визуализацией ошибки в стиле терминала. */
 export default function NotFoundPage() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
       <AppHeader />
       <Container
         size="lg"
@@ -29,8 +31,8 @@ export default function NotFoundPage() {
             Такой страницы нет
           </Title>
           <Text c="dimmed" ta="center" maw={520}>
-            Возможно, автор сделал сниппет приватным, переименовал или удалил его. Проверьте
-            ссылку — или начните с чистого листа.
+            Возможно, автор сделал сниппет приватным, переименовал или удалил
+            его. Проверьте ссылку — или начните с чистого листа.
           </Text>
           <Group gap="sm">
             <Button component={Link} to="/">

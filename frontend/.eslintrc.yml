@@ -24,37 +24,50 @@ parserOptions:
   project: ['./tsconfig.app.json', './tsconfig.node.json']
 
 settings:
-  import/extensions:
-    - .js
-    - .jsx
-    - .ts
-    - .tsx
-    - .d.ts
-  import/parsers:
-    '@typescript-eslint/parser':
-      - .ts
-      - d.ts
   import/resolver:
-    node:
-      extensions:
-        - .js
-        - .jsx
-        - .ts
-        - .tsx
-        - .d.ts
+    # Разрешает импорты так же, как TypeScript. Прежний node-резолвер не читает
+    # поле exports в package.json и не находил react-router.
+    typescript:
+      project: ['./tsconfig.app.json', './tsconfig.node.json']
 
 rules:
   import/no-cycle: [2, { maxDepth: 1 }]
-  'react/jsx-filename-extension': ['error', { 'extensions': ['.jsx', '.tsx'] }]
+  react/jsx-filename-extension: [2, { extensions: ['.jsx', '.tsx'] }]
   import/prefer-default-export: 0
   import/extensions: 0
+  import/no-relative-packages: 0
   no-console: 0
-  react/prop-types: 'off'
   consistent-return: 0
-  react/jsx-sort-props: 1
-  'import/no-relative-packages': 'off'
-  '@typescript-eslint/interface-name-prefix': 'off'
-  '@typescript-eslint/explicit-function-return-type': 'off'
-  '@typescript-eslint/explicit-module-boundary-types': 'off'
-  '@typescript-eslint/no-explicit-any': 'off'
-  'click-events-have-key-events': 'off' # не знал как исправить в компоненте "/FileTree/Directory.jsx"
+  '@typescript-eslint/no-explicit-any': 0
+
+  # Пропсы описаны типами, значения по умолчанию — в деструктуризации.
+  react/prop-types: 0
+  react/require-default-props: 0
+  react/no-unused-prop-types: 0
+  # {...form.getInputProps('email')} — штатный способ Mantine связать поле с формой.
+  react/jsx-props-no-spreading: 0
+  # Порядок пропсов по алфавиту в проекте не держат.
+  react/jsx-sort-props: 0
+  # Реэкспорт default — публичный интерфейс каждой страницы (pages/*/index.ts).
+  no-restricted-exports: 0
+  # Цепочки условий Prettier раскладывает по строкам, как if/else.
+  no-nested-ternary: 0
+  # `void promise` помечает промис, который намеренно не ждут.
+  no-void: 0
+  # По индексу ключуются строки вывода и абзацы: они не переставляются.
+  react/no-array-index-key: 0
+  # Объявление ниже по тексту безопасно, если обращение к нему — внутри функции.
+  no-use-before-define: 0
+  '@typescript-eslint/no-use-before-define': [2, { functions: false, variables: false }]
+
+overrides:
+  - files: ['**/*.test.ts', '**/*.test.tsx', 'vitest.setup.ts', 'vite.config.ts', 'src/vitest-matchers.d.ts']
+    rules:
+      import/no-extraneous-dependencies: [2, { devDependencies: true }]
+      # Заглушки браузерных API и обработчиков.
+      '@typescript-eslint/no-empty-function': 0
+      class-methods-use-this: 0
+  # Исходный текст примеров: шаблонные строки в нём — часть кода сниппета.
+  - files: ['src/v2/entities/snippet/lib/sampleCode.ts', 'src/v2/pages/embedding/lib/demoSnippet.ts']
+    rules:
+      no-template-curly-in-string: 0

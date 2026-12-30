@@ -70,7 +70,11 @@ export function toRunResult(out: ServerRunOutput): RunResult {
   const stderr = out.stderr ?? '';
 
   // Инфраструктурные статусы: подсказку показываем первой строкой.
-  if (status === 'unavailable' || status === 'busy' || status === 'internal_error') {
+  if (
+    status === 'unavailable' ||
+    status === 'busy' ||
+    status === 'internal_error'
+  ) {
     lines.push({
       type: 'system',
       text: out.message ?? 'Серверное исполнение недоступно.',

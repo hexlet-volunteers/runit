@@ -3,7 +3,11 @@ import { Anchor, Box, Button, Group, Paper, Text } from '@mantine/core';
 import { CODE_FONT, highlightJs } from '../../../shared/lib';
 import { runCode, type RunResult } from '../../../shared/runner';
 import { editorColors, langMeta } from '../../../shared/theme';
-import { DEMO_CODE, DEMO_FILE_NAME, type EmbedVariant } from '../lib/demoSnippet';
+import {
+  DEMO_CODE,
+  DEMO_FILE_NAME,
+  type EmbedVariant,
+} from '../lib/demoSnippet';
 
 const lineColor = (type: string): string => {
   if (type === 'error') return editorColors.error;
@@ -13,17 +17,26 @@ const lineColor = (type: string): string => {
 };
 
 /** Иконка «молния» из футера виджета в макете. */
-const BoltIcon = () => (
-  <svg width={12} height={12} viewBox="0 0 24 24" fill="var(--mantine-color-blue-6)">
-    <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
-  </svg>
-);
+function BoltIcon() {
+  return (
+    <svg
+      width={12}
+      height={12}
+      viewBox="0 0 24 24"
+      fill="var(--mantine-color-blue-6)"
+    >
+      <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+    </svg>
+  );
+}
 
-const PlayIcon = () => (
-  <svg width={10} height={10} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M8 5v14l11-7z" />
-  </svg>
-);
+function PlayIcon() {
+  return (
+    <svg width={10} height={10} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
 
 /**
  * Код только для чтения.
@@ -32,7 +45,13 @@ const PlayIcon = () => (
  * это исполнение кода, поэтому редактируемое поле здесь превращается в удобный
  * вектор злоупотребления. Полноценный редактор — в самом Runit.
  */
-function CodeArea({ code, minHeight = '9.5em' }: { code: string; minHeight?: string }) {
+function CodeArea({
+  code,
+  minHeight = '9.5em',
+}: {
+  code: string;
+  minHeight?: string;
+}) {
   return (
     <Box style={{ background: editorColors.bg }} p="sm">
       <pre
@@ -44,7 +63,13 @@ function CodeArea({ code, minHeight = '9.5em' }: { code: string; minHeight?: str
   );
 }
 
-function ResultBlock({ result, compact = false }: { result: RunResult; compact?: boolean }) {
+function ResultBlock({
+  result,
+  compact = false,
+}: {
+  result: RunResult;
+  compact?: boolean;
+}) {
   return (
     <Box
       px="md"
@@ -120,7 +145,13 @@ export default function EmbeddedWidget({ variant }: { variant: EmbedVariant }) {
   };
 
   const runButton = (size: 'xs' | 'sm' = 'xs') => (
-    <Button size={size} radius="md" loading={running} onClick={handleRun} leftSection={<PlayIcon />}>
+    <Button
+      size={size}
+      radius="md"
+      loading={running}
+      onClick={handleRun}
+      leftSection={<PlayIcon />}
+    >
       Запустить
     </Button>
   );
@@ -137,7 +168,9 @@ export default function EmbeddedWidget({ variant }: { variant: EmbedVariant }) {
       <Paper radius="md" withBorder style={{ overflow: 'hidden' }}>
         <Box style={{ position: 'relative' }}>
           <CodeArea code={code} />
-          <Box style={{ position: 'absolute', top: 8, right: 8 }}>{runButton()}</Box>
+          <Box style={{ position: 'absolute', top: 8, right: 8 }}>
+            {runButton()}
+          </Box>
         </Box>
         {result && <ResultBlock result={result} compact />}
       </Paper>
@@ -205,7 +238,11 @@ export default function EmbeddedWidget({ variant }: { variant: EmbedVariant }) {
           <Text ff="monospace" fz="sm" fw={600} c="dark.9">
             {DEMO_FILE_NAME}
           </Text>
-          <Box w={8} h={8} style={{ borderRadius: '50%', background: meta.dot }} />
+          <Box
+            w={8}
+            h={8}
+            style={{ borderRadius: '50%', background: meta.dot }}
+          />
           <Text fz="sm" c="dimmed">
             {meta.label}
           </Text>
@@ -220,7 +257,12 @@ export default function EmbeddedWidget({ variant }: { variant: EmbedVariant }) {
 
       {result && <ResultBlock result={result} />}
 
-      <Group gap={6} px="md" py={8} style={{ background: '#fff', borderTop: '1px solid #e9ecef' }}>
+      <Group
+        gap={6}
+        px="md"
+        py={8}
+        style={{ background: '#fff', borderTop: '1px solid #e9ecef' }}
+      >
         <BoltIcon />
         <Text fz="xs" c="dimmed">
           Работает на Runit

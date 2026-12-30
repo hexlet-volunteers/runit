@@ -1,1 +1,1 @@
-export { default as useSnippetSave } from './useSnippetSave'
+export { default as useSnippetSave } from './useSnippetSave';

@@ -1,5 +1,4 @@
-import { createTheme } from '@mantine/core';
-import { MantineColorsTuple } from '@mantine/core';
+import { createTheme, MantineColorsTuple } from '@mantine/core';
 
 // Дизайн-токены Runit v2 (см. docs/design/*.png):
 // светлый фон #f8f9fa, текст #212529, акцент #2563eb — синий, код — JetBrains Mono.

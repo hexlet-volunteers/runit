@@ -1,5 +1,5 @@
-export { useUserById } from './useUserById';
-export { useUserByUsername } from './useUserByUsername';
+export { getUserById } from './getUserById';
+export { getUserByUsername } from './getUserByUsername';
 export { deleteUser } from './deleteUser';
 export {
   login,

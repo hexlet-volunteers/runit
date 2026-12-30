@@ -19,7 +19,10 @@ export default function useSaveHotkey(onSave: () => void): void {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') {
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== 's'
+      ) {
         return;
       }
       // Иначе браузер предложит сохранить страницу.

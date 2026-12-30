@@ -1,4 +1,5 @@
 import type { ConsoleLine } from '../../shared/runner';
+
 export type OutputTab = 'console' | 'input' | 'preview';
 
 export type ConsolePanelProps = {

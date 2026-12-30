@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { SERVER_LANGUAGES } from '.';
+import { SERVER_LANGUAGES } from './serverLanguages';
 
 /**
  * Доступно ли серверное исполнение на этом стенде.

@@ -63,7 +63,10 @@ function DemoBar({
               onClick={() => onVariantChange(item.value)}
               style={
                 variant === item.value
-                  ? { border: '1px solid #dee2e6', boxShadow: '0 1px 2px rgba(0,0,0,.06)' }
+                  ? {
+                      border: '1px solid #dee2e6',
+                      boxShadow: '0 1px 2px rgba(0,0,0,.06)',
+                    }
                   : undefined
               }
             >
@@ -115,7 +118,11 @@ export default function EmbeddingPage() {
         <Paper radius="lg" shadow="md" style={{ overflow: 'hidden' }}>
           <HexletHeader />
 
-          <Box px={{ base: 'md', sm: 40 }} py={{ base: 'lg', sm: 40 }} bg="#fff">
+          <Box
+            px={{ base: 'md', sm: 40 }}
+            py={{ base: 'lg', sm: 40 }}
+            bg="#fff"
+          >
             <Box maw={720}>
               <Text fw={600} c="blue.6" mb="xs">
                 JavaScript: Функции · Урок 7 из 12
@@ -126,9 +133,10 @@ export default function EmbeddingPage() {
               </Title>
 
               <Text mb="lg" fz="md" lh={1.7} c="dark.6">
-                В прошлом уроке мы объявляли функции через ключевое слово <Code>function</Code>.
-                В современном JavaScript чаще используют стрелочные функции — компактный
-                синтаксис, который особенно удобен для колбэков.
+                В прошлом уроке мы объявляли функции через ключевое слово{' '}
+                <Code>function</Code>. В современном JavaScript чаще используют
+                стрелочные функции — компактный синтаксис, который особенно
+                удобен для колбэков.
               </Text>
 
               <Title order={2} fz="xl" mt="xl" mb="sm">
@@ -136,9 +144,10 @@ export default function EmbeddingPage() {
               </Title>
 
               <Text mb="lg" fz="md" lh={1.7} c="dark.6">
-                Стрелочная функция — это список параметров, стрелка <Code>⇒</Code> и тело.
-                Если тело состоит из одного выражения, его результат возвращается
-                автоматически, без <Code>return</Code>:
+                Стрелочная функция — это список параметров, стрелка{' '}
+                <Code>⇒</Code> и тело. Если тело состоит из одного выражения,
+                его результат возвращается автоматически, без{' '}
+                <Code>return</Code>:
               </Text>
 
               {/* Собственно встроенный виджет Runit */}
@@ -147,8 +156,9 @@ export default function EmbeddingPage() {
               </Box>
 
               <Text mb="lg" fz="md" lh={1.7} c="dark.6">
-                <Code>greet</Code> — обычная константа, в которой лежит функция. Её можно
-                передавать в другие функции, возвращать и хранить в структурах данных.
+                <Code>greet</Code> — обычная константа, в которой лежит функция.
+                Её можно передавать в другие функции, возвращать и хранить в
+                структурах данных.
               </Text>
 
               <Group
@@ -157,7 +167,10 @@ export default function EmbeddingPage() {
                 wrap="nowrap"
                 p="md"
                 mt="xl"
-                style={{ background: 'var(--mantine-color-blue-0)', borderRadius: 12 }}
+                style={{
+                  background: 'var(--mantine-color-blue-0)',
+                  borderRadius: 12,
+                }}
               >
                 <Text c="blue.6" fz="lg" lh={1}>
                   ⓘ
@@ -182,9 +195,9 @@ export default function EmbeddingPage() {
         {/* Пояснение уже от лица Runit — зачем это нужно автору курса */}
         <Group justify="center" mt="xl">
           <Text ta="center" c="dimmed" fz="sm" maw={640}>
-            Так выглядит сниппет Runit, встроенный в страницу урока: читатель меняет код и
-            запускает его, не покидая сайт. Код для вставки берётся в редакторе — кнопка
-            «Поделиться» → «Встроить на сайт».{' '}
+            Так выглядит сниппет Runit, встроенный в страницу урока: читатель
+            меняет код и запускает его, не покидая сайт. Код для вставки берётся
+            в редакторе — кнопка «Поделиться» → «Встроить на сайт».{' '}
             <Anchor component={Link} to="/editor">
               Попробовать в редакторе
             </Anchor>

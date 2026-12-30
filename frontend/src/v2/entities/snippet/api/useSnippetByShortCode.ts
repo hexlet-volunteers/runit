@@ -9,7 +9,8 @@ export function useSnippetByShortCode(shortCode: string | undefined) {
   const trpc = useTRPCClient();
   return useQuery({
     queryKey: ['snippet-by-short-code', shortCode],
-    queryFn: () => trpc.snippets.getSnippetByShortCode.query(shortCode as string),
+    queryFn: () =>
+      trpc.snippets.getSnippetByShortCode.query(shortCode as string),
     enabled: Boolean(shortCode),
     retry: false,
   });

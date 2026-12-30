@@ -1,6 +1,4 @@
-import {
-  Text,
-} from '@mantine/core';
+import { Text } from '@mantine/core';
 
 /** Метка секции в боковой панели. */
 export default function SectionLabel({ children }: { children: string }) {
