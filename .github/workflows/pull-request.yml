@@ -7,6 +7,11 @@ name: On Pull Request
 # «проверять нечего».
 on:
   pull_request:
+  # Релизный PR создаёт бот встроенным GITHUB_TOKEN, а такие PR проверок не
+  # запускают. Поэтому release-please.yml запускает их сам — на ветке релиза.
+  workflow_dispatch:
+  # Те же проверки на выпускаемом коммите, перед публикацией и раскаткой.
+  workflow_call:
 
 jobs:
   backend:
@@ -42,6 +47,17 @@ jobs:
 
       - name: Установка зависимостей
         run: npm ci
+
+      - name: Версия релизного PR ещё не выпущена
+        # Устаревший релизный PR остаётся открытым, если его версию уже выпустил
+        # предыдущий. Его мерж ронял выпуск на «Duplicate release tag».
+        if: startsWith(github.head_ref || github.ref_name, 'release-please--')
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "::error::v$version уже выпущена — закройте этот PR, release-please откроет новый"
+            exit 1
+          fi
 
       - name: Линтер (Biome)
         run: npm run lint
