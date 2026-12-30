@@ -30,9 +30,16 @@ jobs:
     name: Релизный PR
     runs-on: ubuntu-latest
     if: github.repository == 'hexlet-volunteers/runit'
+    # По одному прогону за раз. Два мержа подряд запускали их параллельно: пока
+    # один выпускал версию, второй ещё не видел её тега и открывал релизный PR с
+    # той же версией (так вышло с 0.2.12).
+    concurrency:
+      group: release-please
     permissions:
       contents: write
       pull-requests: write
+      # Запуск проверок на ветке релизного PR — см. последний шаг.
+      actions: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -46,9 +53,30 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Проверки релизного PR
+        # PR, созданный через GITHUB_TOKEN, проверок сам не запускает, и релиз
+        # мержили без них. Запуск через workflow_dispatch под это ограничение не
+        # попадает, а результат привязан к тому же коммиту — поэтому засчитывается
+        # как обязательные проверки ветки main.
+        if: steps.release.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
+        run: gh workflow run pull-request.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+
+  checks:
+    name: Проверки
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pull-request.yml
+
   publish:
     name: Образы
-    needs: release-please
+    # Ждём проверки: мерж релизного PR сразу раскатывает прод, и до сих пор между
+    # ними ничего не стояло.
+    needs: [release-please, checks]
     if: needs.release-please.outputs.release_created == 'true'
     permissions:
       contents: read
