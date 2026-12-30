@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.15](https://github.com/hexlet-volunteers/runit/compare/v0.2.14...v0.2.15) (2026-12-30)
+
+
+### Bug Fixes
+
+* права разжалованного админа, подмена домена в oEmbed и сбои раннера ([#1035](https://github.com/hexlet-volunteers/runit/issues/1035)) ([6d0c8de](https://github.com/hexlet-volunteers/runit/commit/6d0c8de621e765a91a70021701b1ebbebcd012fe))
+
 ## [0.2.14](https://github.com/hexlet-volunteers/runit/compare/v0.2.13...v0.2.14) (2026-12-30)
 
 
