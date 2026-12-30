@@ -25,8 +25,20 @@ import type { ConsoleLine, RunResult } from './types';
  * данные наружу, ни ходить по внутренней сети.
  */
 
-/** Код внутри воркера: перехват console и запуск сниппета. */
-const WORKER_SOURCE = `
+/**
+ * Код внутри воркера: перехват console и запуск сниппета.
+ *
+ * Результат отправляется не сразу после синхронной части, а когда сниппету
+ * больше нечего делать, — как завершается процесс Node. Раньше вывод из
+ * setTimeout и промисов терялся: ответ уходил раньше, чем до них доходила
+ * очередь.
+ *
+ * «Нечего делать» — это нет ни таймеров, ни запросов, которые мы считаем через
+ * обёртки. Пауза SETTLE_MS ловит остальное асинхронное (crypto.subtle,
+ * Blob.text), что посчитать нельзя.
+ */
+export const WORKER_SOURCE = `
+  const SETTLE_MS = 20;
   const lines = [];
   ${SHOW_SOURCE}
   const push = (type, args) =>
@@ -34,20 +46,101 @@ const WORKER_SOURCE = `
   ['log', 'error', 'warn', 'info'].forEach((m) => {
     console[m] = (...args) => push(m === 'info' ? 'info' : m, args);
   });
+
+  // Свои копии: сниппет может заменить глобальные функции.
+  const send = self.postMessage.bind(self);
+  const startTimer = self.setTimeout.bind(self);
+  const startInterval = self.setInterval.bind(self);
+  const stopTimer = self.clearTimeout.bind(self);
+
+  let finished = false;
+  const finish = (exitCode) => {
+    if (finished) return;
+    finished = true;
+    send({ lines, exitCode });
+  };
+  // Необработанная ошибка завершает программу, как и в Node.
+  const fail = (err) => {
+    if (finished) return;
+    push('error', [err && err.stack ? String(err.message) : String(err)]);
+    finish(1);
+  };
+
+  const pending = new Set();
+  let settleTimer;
+  const settle = () => {
+    stopTimer(settleTimer);
+    if (pending.size > 0) return;
+    settleTimer = startTimer(() => {
+      if (pending.size === 0) finish(0);
+    }, SETTLE_MS);
+  };
+  const call = (handler, args) =>
+    typeof handler === 'function'
+      ? handler(...args)
+      : new Function(String(handler))();
+
+  self.setTimeout = (handler, delay, ...args) => {
+    const id = startTimer(() => {
+      pending.delete(id);
+      settle();
+      call(handler, args);
+    }, delay);
+    pending.add(id);
+    return id;
+  };
+  self.setInterval = (handler, delay, ...args) => {
+    const id = startInterval(() => call(handler, args), delay);
+    pending.add(id);
+    return id;
+  };
+  self.clearTimeout = self.clearInterval = (id) => {
+    stopTimer(id);
+    if (pending.delete(id)) settle();
+  };
+  // Сеть закрыта политикой, но отказ приходит не сразу, и сниппет может его ждать.
+  if (self.fetch) {
+    const startFetch = self.fetch.bind(self);
+    self.fetch = (...args) => {
+      const request = startFetch(...args);
+      const done = () => {
+        pending.delete(request);
+        settle();
+      };
+      pending.add(request);
+      request.then(done, done);
+      return request;
+    };
+  }
+
+  self.addEventListener('error', (e) => {
+    e.preventDefault();
+    fail(e.error || e.message);
+  });
+  self.addEventListener('unhandledrejection', (e) => {
+    e.preventDefault();
+    fail(e.reason);
+  });
+
   self.onmessage = (e) => {
-    const { code, stdin } = e.data;
+    const { code, stdin, timeoutMs } = e.data;
     const stdinLines = (stdin || '').split('\\n');
     let cursor = 0;
     self.readline = () => (cursor < stdinLines.length ? stdinLines[cursor++] : null);
     self.prompt = self.readline;
-    let exitCode = 0;
+    // Чуть раньше предела страницы: незакрытый setInterval не должен стоить
+    // человеку уже напечатанного вывода. От бесконечного цикла это не помогает —
+    // его обрывает страница.
+    startTimer(
+      () => fail('Превышен лимит времени (' + timeoutMs / 1000 + ' c)'),
+      timeoutMs * 0.9
+    );
     try {
       new Function(code)();
+      settle();
     } catch (err) {
-      exitCode = 1;
-      push('error', [err && err.stack ? String(err.message) : String(err)]);
+      fail(err);
     }
-    self.postMessage({ lines, exitCode });
   };
 `;
 
@@ -90,7 +183,7 @@ export const SANDBOX_SOURCE = `<!doctype html>
       worker.onerror = function (e) {
         parent.postMessage({ type: 'result', lines: [{ type: 'error', text: e.message }], exitCode: 1 }, '*');
       };
-      worker.postMessage({ code: data.code, stdin: data.stdin });
+      worker.postMessage({ code: data.code, stdin: data.stdin, timeoutMs: data.timeoutMs });
     } catch (err) {
       parent.postMessage({
         type: 'result',
@@ -162,7 +255,10 @@ export async function runJavaScript(
         | { type: 'result'; lines: ConsoleLine[]; exitCode: number };
 
       if (data?.type === 'ready') {
-        frame.contentWindow?.postMessage({ type: 'run', code, stdin }, '*');
+        frame.contentWindow?.postMessage(
+          { type: 'run', code, stdin, timeoutMs },
+          '*',
+        );
         return;
       }
       if (data?.type === 'result') {
