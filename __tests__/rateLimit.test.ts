@@ -22,6 +22,7 @@ const TEST_DATABASE = 'runit_test_ratelimit';
 process.env.DATABASE_URL = await createTestDatabase(TEST_DATABASE);
 // Низкий порог, чтобы тест не делал сотни запросов.
 process.env.RATE_LIMIT_AUTH = '2';
+process.env.RATE_LIMIT_API = '5';
 process.env.RUNNER_ENABLED = 'false';
 
 const { default: getApp } = await import('../src/index.ts');
@@ -29,15 +30,21 @@ const { closeDbConnection } = await import('../src/db/connection.ts');
 
 let app: Awaited<ReturnType<typeof getApp>>;
 
-const login = (forwardedFor?: string) =>
+const login = (forwardedFor?: string, url = '/trpc/auth.login', ip?: string) =>
   app.inject({
     method: 'POST',
-    url: '/trpc/auth.login',
+    url,
+    remoteAddress: ip,
     headers: {
       'content-type': 'application/json',
       ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
     },
-    payload: { email: 'nobody@example.com', password: 'whatever-42' },
+    // Почта своя у каждого адреса: неудачи по одной и той же блокирует ещё и
+    // счётчик в auth/bruteforce.ts, а проверяется здесь не он.
+    payload: {
+      email: `nobody-${ip ?? 0}@example.com`,
+      password: 'whatever-42',
+    },
   });
 
 beforeAll(async () => {
@@ -63,5 +70,62 @@ describe('лимит на вход', () => {
     expect(second.statusCode).toBe(401);
     // Порог 2 — третий запрос отвергается лимитером, а не проверкой пароля.
     expect(third.statusCode).toBe(429);
+  });
+
+  /**
+   * Лимит сравнивал адрес строкой, а роутер регистр и кодирование не различает:
+   * вход через `/TRPC/auth.login` не ограничивался совсем.
+   */
+  test.each([
+    ['другим регистром', '/TRPC/auth.login', '10.1.0.1'],
+    ['закодированной точкой', '/trpc/auth%2Elogin', '10.1.0.2'],
+    ['закодированным префиксом', '/%74rpc/auth.login', '10.1.0.3'],
+    ['завершающим слешем', '/trpc/auth.login/', '10.1.0.4'],
+  ])('не обходится %s', async (_name, url, ip) => {
+    const statuses = [];
+    for (let i = 0; i < 3; i += 1) {
+      statuses.push((await login(undefined, url, ip)).statusCode);
+    }
+
+    expect(statuses).toEqual([401, 401, 429]);
+  });
+
+  test('пакетный запрос отклоняется, и процедуры в нём не выполняются', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/trpc/auth.login,auth.login?batch=1',
+      remoteAddress: '10.1.0.5',
+      headers: { 'content-type': 'application/json' },
+      payload: {
+        0: { email: 'nobody@example.com', password: 'whatever-42' },
+        1: { email: 'nobody@example.com', password: 'whatever-43' },
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body).not.toContain('UNAUTHORIZED');
+  });
+
+  test('обычные запросы не расходуют попытки входа', async () => {
+    const ip = '10.1.0.6';
+    for (let i = 0; i < 4; i += 1) {
+      await app.inject({ url: '/trpc/auth.me', remoteAddress: ip });
+    }
+
+    expect((await login(undefined, undefined, ip)).statusCode).toBe(401);
+  });
+
+  test('общий лимит действует и на адрес другим регистром', async () => {
+    const statuses = [];
+    for (let i = 0; i < 6; i += 1) {
+      const response = await app.inject({
+        url: '/TRPC/auth.me',
+        remoteAddress: '10.1.0.7',
+      });
+      statuses.push(response.statusCode);
+    }
+
+    expect(statuses.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
+    expect(statuses[5]).toBe(429);
   });
 });

@@ -547,3 +547,33 @@ describe('снятие роли администратора', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
+
+describe('занятое имя и email', () => {
+  test('смена имени на занятое — понятный конфликт, а не 500', async () => {
+    await expect(
+      stranger.users.updateUser({ id: strangerId, username: 'owner' }),
+    ).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'Это имя уже занято',
+    });
+  });
+
+  test('смена email на занятый — тоже', async () => {
+    await expect(
+      stranger.users.updateUser({ id: strangerId, email: 'owner@example.com' }),
+    ).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'Этот email уже занят',
+    });
+  });
+
+  test('создание пользователя админом с занятым именем — тоже', async () => {
+    await expect(
+      admin.users.createUser({
+        username: 'owner',
+        email: 'free@example.com',
+        password: KNOWN_PASSWORD,
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+});

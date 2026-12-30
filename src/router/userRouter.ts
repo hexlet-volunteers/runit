@@ -30,6 +30,7 @@ import {
   updateUserSettings,
   updateUserSettingsSchema,
 } from '../db/users.ts';
+import { asConflict } from './conflict.ts';
 
 /**
  * Доступ к данным конкретного пользователя: только он сам либо админ (#792).
@@ -111,7 +112,11 @@ export const userRouter = router({
 
       const passwordHash = await hashPassword(input.password);
 
-      return await createUser({ ...input, password: passwordHash });
+      try {
+        return await createUser({ ...input, password: passwordHash });
+      } catch (error) {
+        throw asConflict(error);
+      }
     }),
 
   /**
@@ -124,7 +129,9 @@ export const userRouter = router({
       const { id, ...updates } = input;
       assertSelfOrAdmin(ctx.user, id);
 
-      const user = await updateUser(id, updates);
+      const user = await updateUser(id, updates).catch((error) => {
+        throw asConflict(error);
+      });
       if (!user) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found' });
       }

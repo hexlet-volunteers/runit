@@ -37,6 +37,24 @@ export function snippetPath(source: SnippetLinkSource): string {
   return '';
 }
 
+/**
+ * Путь в редактор со страницы просмотра.
+ *
+ * Сниппет «по ссылке» сервер постороннему по id не отдаёт: id идут подряд, и
+ * такие сниппеты вычитывались бы перебором. Поэтому вместе с id передаём короткий
+ * код — он и есть доказательство, что ссылка у человека была.
+ */
+export function editorPath(snippet: {
+  id: number;
+  shortCode?: string | null;
+  visibility?: string;
+}): string {
+  const path = `/editor/${snippet.id}`;
+  return snippet.visibility === 'link' && snippet.shortCode
+    ? `${path}?code=${encodeURIComponent(snippet.shortCode)}`
+    : path;
+}
+
 /** Путь виджета для встраивания. */
 export function embedPath(source: SnippetLinkSource): string {
   if (source.shortCode) return `/embed/s/${source.shortCode}`;
