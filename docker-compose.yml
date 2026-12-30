@@ -51,6 +51,7 @@ services:
       # к /trpc идут с того же origin и CORS не участвует. Переменная остаётся
       # для схем, где фронт вынесен на отдельный домен.
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
       # ВНИМАНИЕ. Compose поднимает прод-сборку по http://localhost:8080, а
       # браузер не отправляет Secure-cookie по http — с включённым флагом вход
       # не работал бы. Для боевого стенда за TLS переменную не задавайте:

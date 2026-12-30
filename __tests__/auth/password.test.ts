@@ -1,8 +1,10 @@
-import { describe, expect, test } from 'vitest';
+import bcrypt from 'bcrypt';
+import { describe, expect, test, vi } from 'vitest';
 import {
   hashPassword,
   isPasswordReused,
   validatePasswordPolicy,
+  verifyLoginPassword,
   verifyPassword,
 } from '../../src/auth/password.ts';
 
@@ -84,5 +86,26 @@ describe('isPasswordReused', () => {
 
   test('без предыдущих паролей всегда false', async () => {
     expect(await isPasswordReused('AnyPass1!', [])).toBe(false);
+  });
+});
+
+describe('verifyLoginPassword', () => {
+  test('верный пароль подходит, неверный — нет', async () => {
+    const hash = await hashPassword('Correct-horse-7');
+    await expect(verifyLoginPassword('Correct-horse-7', hash)).resolves.toBe(
+      true,
+    );
+    await expect(verifyLoginPassword('wrong', hash)).resolves.toBe(false);
+  });
+
+  test('без пользователя bcrypt всё равно выполняется', async () => {
+    // Не время, а сам вызов: замер на загруженном CI был бы нестабильным.
+    const compare = vi.spyOn(bcrypt, 'compare');
+    await expect(verifyLoginPassword('any', undefined)).resolves.toBe(false);
+
+    expect(compare).toHaveBeenCalledTimes(1);
+    // Та же стоимость, что у настоящих паролей, — иначе время отличалось бы.
+    expect(compare.mock.calls[0][1]).toMatch(/^\$2[aby]\$12\$/);
+    compare.mockRestore();
   });
 });

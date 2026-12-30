@@ -17,6 +17,7 @@ import {
   isPasswordReused,
   PASSWORD_HISTORY_LIMIT,
   validatePasswordPolicy,
+  verifyLoginPassword,
   verifyPassword,
 } from '../auth/password.ts';
 import { toPublicUser } from '../auth/publicUser.ts';
@@ -170,16 +171,11 @@ export const authRouter = router({
       }
 
       const user = await getUserByEmailWithCredentials(input.email);
-      if (!user) {
-        await recordFailedLoginAttempt(input.email);
-        throw genericError;
-      }
-
-      const passwordMatches = await verifyPassword(
+      const passwordMatches = await verifyLoginPassword(
         input.password,
-        user.password,
+        user?.password,
       );
-      if (!passwordMatches) {
+      if (!user || !passwordMatches) {
         await recordFailedLoginAttempt(input.email);
         throw genericError;
       }

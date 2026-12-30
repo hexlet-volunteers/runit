@@ -546,6 +546,51 @@ describe('снятие роли администратора', () => {
       admin.users.getUserByEmail('owner@example.com'),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
+
+  // Эти процедуры открыты не только админам, и роль в них бралась из токена.
+  test('чужие сниппеты и профили закрываются тоже сразу', async () => {
+    await db.update(users).set({ isAdmin: true }).where(eq(users.id, adminId));
+    await expect(
+      admin.snippets.getSnippetById(privateSnippetId),
+    ).resolves.toBeDefined();
+    await expect(admin.users.getUserSettings(ownerId)).resolves.toBeDefined();
+    await expect(
+      admin.snippets.setVisibility({
+        id: privateSnippetId,
+        visibility: 'private',
+      }),
+    ).resolves.toBeDefined();
+
+    await db.update(users).set({ isAdmin: false }).where(eq(users.id, adminId));
+
+    const notFound = { code: 'NOT_FOUND' };
+    await expect(
+      admin.snippets.getSnippetById(privateSnippetId),
+    ).rejects.toMatchObject(notFound);
+    await expect(
+      admin.snippets.updateSnippet({ id: privateSnippetId, code: 'взлом' }),
+    ).rejects.toMatchObject(notFound);
+    await expect(
+      admin.snippets.setVisibility({
+        id: privateSnippetId,
+        visibility: 'public',
+      }),
+    ).rejects.toMatchObject(notFound);
+    await expect(
+      admin.snippets.deleteSnippet({ id: privateSnippetId }),
+    ).rejects.toMatchObject(notFound);
+
+    const forbidden = { code: 'FORBIDDEN' };
+    await expect(admin.users.getUserSettings(ownerId)).rejects.toMatchObject(
+      forbidden,
+    );
+    await expect(
+      admin.users.updateUser({ id: ownerId, username: 'hacked' }),
+    ).rejects.toMatchObject(forbidden);
+    await expect(admin.users.deleteUser({ id: ownerId })).rejects.toMatchObject(
+      forbidden,
+    );
+  });
 });
 
 describe('занятое имя и email', () => {

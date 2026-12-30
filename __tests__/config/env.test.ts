@@ -7,7 +7,11 @@
  */
 
 import { describe, expect, test } from 'vitest';
-import { resolveCookieSecure, resolveLogLevel } from '../../src/config/env.ts';
+import {
+  resolveCookieSecure,
+  resolveLogLevel,
+  resolvePublicBaseUrl,
+} from '../../src/config/env.ts';
 
 describe('resolveCookieSecure', () => {
   test('в production Secure включён по умолчанию', () => {
@@ -36,5 +40,26 @@ describe('resolveLogLevel', () => {
 
   test('явный уровень сильнее', () => {
     expect(resolveLogLevel('test', 'debug')).toBe('debug');
+  });
+});
+
+describe('resolvePublicBaseUrl', () => {
+  test('без переменной — постоянный адрес', () => {
+    expect(resolvePublicBaseUrl('production')).toBe('https://runit.hexlet.ru');
+    expect(resolvePublicBaseUrl('development')).toBe('http://localhost:3000');
+  });
+
+  test('свой адрес берётся без завершающего слэша', () => {
+    expect(resolvePublicBaseUrl('production', 'https://runit.example/')).toBe(
+      'https://runit.example',
+    );
+  });
+
+  test('адрес без протокола или с чужой схемой не используется', () => {
+    for (const value of ['', 'runit.example', 'javascript:alert(1)']) {
+      expect(resolvePublicBaseUrl('production', value)).toBe(
+        'https://runit.hexlet.ru',
+      );
+    }
   });
 });

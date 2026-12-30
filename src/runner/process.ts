@@ -7,7 +7,7 @@ export interface ProcessResult {
   signal: NodeJS.Signals | null;
   timedOut: boolean;
   truncated: boolean;
-  /** 'ENOENT' — исполняемый файл (docker CLI) не найден. */
+  /** Код ошибки запуска; 'ENOENT' — исполняемый файл (docker CLI) не найден. */
   spawnErrorCode?: string;
 }
 
@@ -96,7 +96,7 @@ export function runProcess(opts: RunProcessOptions): Promise<ProcessResult> {
         exitCode: null,
         signal: null,
         timedOut,
-        spawnErrorCode: err.code,
+        spawnErrorCode: err.code ?? 'UNKNOWN',
       });
     });
 

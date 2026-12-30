@@ -108,6 +108,7 @@ heroku config:set \
   JWT_ACCESS_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")" \
   JWT_REFRESH_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")" \
   CORS_ORIGIN="https://<приложение>.herokuapp.com" \
+  PUBLIC_BASE_URL="https://<приложение>.herokuapp.com" \
   TRUST_PROXY=uniquelocal \
   DATABASE_POOL_MAX=5
 ```
@@ -159,6 +160,7 @@ Docker на PaaS обычно недоступен, поэтому сервер�
 | `JWT_REFRESH_SECRET` | дев-значение вне прода | Ключ подписи refresh-токена, **обязателен в production** |
 | `COOKIE_SECURE` | `true` в проде | Флаг `Secure` у cookie сессии; выключать только там, где нет TLS |
 | `CORS_ORIGIN` | `http://localhost:3000` | Origin(ы) фронтенда, которым разрешены запросы с cookie |
+| `PUBLIC_BASE_URL` | `https://runit.hexlet.ru` в проде, иначе `http://localhost:3000` | Адрес сайта в превью ссылок и встраиваемых сниппетах. На своём стенде задайте свой |
 | `RATE_LIMIT_AUTH` | `10` | Запросов в минуту на `auth.*` (антибрутфорс) |
 
 Приложение проверяет окружение на старте и **отказывается запускаться** в `production`, если секреты не заданы или равны дев-значениям из `.env.example`. Это сделано намеренно: молча подписать токены предсказуемым ключом хуже, чем не подняться (#864). Локально, в тестах и в CI секреты задавать не нужно — там подставляются дев-значения.

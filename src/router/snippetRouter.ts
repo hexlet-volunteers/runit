@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import {
   type AuthenticatedUser,
   adminProcedure,
+  isCurrentAdmin,
   protectedProcedure,
   publicProcedure,
   router,
@@ -49,9 +50,8 @@ async function assertCanEditSnippet(
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Snippet not found' });
   }
 
-  if (viewer.isAdmin || (ownerId !== null && ownerId === viewer.id)) {
-    return;
-  }
+  if (ownerId !== null && ownerId === viewer.id) return;
+  if (await isCurrentAdmin(viewer)) return;
 
   throw new TRPCError({ code: 'NOT_FOUND', message: 'Snippet not found' });
 }
@@ -90,12 +90,12 @@ export const snippetRouter = router({
       }
 
       if (snippet.visibility !== 'public') {
-        const isOwner =
+        const canView =
           ctx.user != null &&
-          (ctx.user.isAdmin ||
-            (snippet.userId !== null && snippet.userId === ctx.user.id));
+          ((snippet.userId !== null && snippet.userId === ctx.user.id) ||
+            (await isCurrentAdmin(ctx.user)));
 
-        if (!isOwner) {
+        if (!canView) {
           throw notFound;
         }
       }

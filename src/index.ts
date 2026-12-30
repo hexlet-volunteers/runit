@@ -15,7 +15,7 @@ import { registerOembedRoutes } from './oembed.ts';
 import { type AppRouter, appRouter } from './router/index.ts';
 import { runnerConfig } from './runner/config.ts';
 import { prefetchImages } from './runner/images.ts';
-import { sweepOrphans } from './runner/run.ts';
+import { startOrphanSweeper } from './runner/orphans.ts';
 import { registerSecurity } from './security.ts';
 import { registerStaticSite } from './staticSite.ts';
 
@@ -110,7 +110,7 @@ const getApp = async () => {
   // оставляет контейнер жить и жечь CPU: сам docker его не остановит.
   // Работает в фоне и молча — если docker недоступен, ничего не происходит.
   if (runnerConfig.enabled) {
-    sweepOrphans();
+    startOrphanSweeper();
     /**
      * Образы раннера должны быть на хосте до первого запуска: в обработчике
      * запроса мы их не тянем никогда (иначе первый же сниппет ждал бы
