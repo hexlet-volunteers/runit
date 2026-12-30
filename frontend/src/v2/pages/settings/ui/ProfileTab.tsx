@@ -68,12 +68,7 @@ export default function ProfileTab() {
           </Text>
         </Alert>
 
-        <TextInput
-          label="Имя"
-          placeholder="Как вас зовут"
-          value=""
-          disabled
-        />
+        <TextInput label="Имя" placeholder="Как вас зовут" value="" disabled />
         <TextInput
           label="Имя пользователя"
           leftSection={

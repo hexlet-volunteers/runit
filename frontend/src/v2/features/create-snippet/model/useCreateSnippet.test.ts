@@ -36,10 +36,9 @@ vi.mock('../../../entities/user', () => ({
 }));
 vi.mock('../../../shared/api', () => ({ useTRPCClient: () => ({}) }));
 vi.mock('../../../entities/snippet', async () => {
-  const actual =
-    await vi.importActual<typeof import('../../../entities/snippet')>(
-      '../../../entities/snippet',
-    );
+  const actual = await vi.importActual<
+    typeof import('../../../entities/snippet')
+  >('../../../entities/snippet');
   return {
     ...actual,
     SNIPPETS_QUERY_KEY: ['snippets'],

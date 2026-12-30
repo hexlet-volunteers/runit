@@ -12,6 +12,7 @@ import { SHOW_SOURCE } from './showValue';
  * сработал ли его код вообще. Тем же путём терялись функции и символы, NaN
  * превращался в null, а -0 в 0.
  */
+// eslint-disable-next-line no-new-func
 const show = new Function(`${SHOW_SOURCE}; return show;`)() as (
   value: unknown,
   depth: number,

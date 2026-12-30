@@ -1,5 +1,5 @@
 import type { TrpcClient } from '../../../shared/api';
-import { useSnippetById } from './useSnippetById';
+import { getSnippetById } from './getSnippetById';
 
 /**
  * Сниппет для редактора: по id, а если он не отдаётся — по короткому коду из
@@ -14,7 +14,7 @@ export const openSnippet = async (
   shortCode: string | null,
 ) => {
   try {
-    return await useSnippetById(trpc, snippetId);
+    return await getSnippetById(trpc, snippetId);
   } catch (error) {
     if (!shortCode) throw error;
     const shared = await trpc.snippets.getSnippetByShortCode

@@ -83,7 +83,10 @@ describe('абсолютные ссылки', () => {
 
   test('тема и высота уезжают параметрами виджета', () => {
     vi.stubEnv('VITE_PUBLIC_BASE_URL', 'https://runit.hexlet.ru');
-    const url = embedUrl({ shortCode: 'aB3xK9' }, { theme: 'dark', height: 520 });
+    const url = embedUrl(
+      { shortCode: 'aB3xK9' },
+      { theme: 'dark', height: 520 },
+    );
     expect(url).toBe(
       'https://runit.hexlet.ru/embed/s/aB3xK9?theme=dark&height=520',
     );

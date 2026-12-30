@@ -68,7 +68,7 @@ const setGuest = (value: boolean) => {
   isGuest = value;
   sessionListeners.forEach((listener) => listener());
 };
-mocks.useSession = () => {
+function useSessionMock() {
   const guest = useSyncExternalStore(
     (listener) => {
       sessionListeners.add(listener);
@@ -77,7 +77,8 @@ mocks.useSession = () => {
     () => isGuest,
   );
   return { user: guest ? null : USER, isGuest: guest };
-};
+}
+mocks.useSession = useSessionMock;
 
 const later = <T,>(ms: number, run: () => T) =>
   new Promise<T>((resolve, reject) => {
@@ -145,7 +146,8 @@ beforeEach(() => {
         query: (code: string) =>
           later(50, () => {
             const found = Object.values(server).find(
-              (item) => item.shortCode === code && item.visibility !== 'private',
+              (item) =>
+                item.shortCode === code && item.visibility !== 'private',
             );
             if (!found) throw new Error('NOT_FOUND');
             return { ...found };

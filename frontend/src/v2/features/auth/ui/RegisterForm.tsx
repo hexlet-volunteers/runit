@@ -24,7 +24,6 @@ import {
 import { useSession } from '../../../entities/user';
 import FormHeader from './FormHeader';
 
-
 export default function RegisterForm() {
   const { setMode, close } = useAuthModal();
   const { register } = useSession();
@@ -43,7 +42,9 @@ export default function RegisterForm() {
        * однозначным (152-ФЗ, ст. 9 ч. 1), то есть выраженным действием.
        */
       consent: (value: boolean) =>
-        value ? null : 'Без согласия на обработку персональных данных регистрация невозможна',
+        value
+          ? null
+          : 'Без согласия на обработку персональных данных регистрация невозможна',
     },
   });
 
@@ -116,11 +117,21 @@ export default function RegisterForm() {
           label={
             <Text size="sm">
               Даю{' '}
-              <Anchor component={Link} to="/legal?tab=consent" size="sm" onClick={close}>
+              <Anchor
+                component={Link}
+                to="/legal?tab=consent"
+                size="sm"
+                onClick={close}
+              >
                 согласие на обработку персональных данных
               </Anchor>{' '}
               и ознакомлен с{' '}
-              <Anchor component={Link} to="/legal?tab=privacy" size="sm" onClick={close}>
+              <Anchor
+                component={Link}
+                to="/legal?tab=privacy"
+                size="sm"
+                onClick={close}
+              >
                 Политикой обработки персональных данных
               </Anchor>
             </Text>
@@ -137,7 +148,12 @@ export default function RegisterForm() {
         </Text>
         <Text size="sm" c="dimmed" ta="center">
           Уже есть аккаунт?{' '}
-          <Anchor component="button" type="button" fw={600} onClick={() => setMode('login')}>
+          <Anchor
+            component="button"
+            type="button"
+            fw={600}
+            onClick={() => setMode('login')}
+          >
             Войти
           </Anchor>
         </Text>

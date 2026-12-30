@@ -1,6 +1,6 @@
 export { createSnippet } from './createSnippet';
 export { updateSnippet } from './updateSnippet';
-export { useSnippetById } from './useSnippetById';
+export { getSnippetById } from './getSnippetById';
 export { openSnippet } from './openSnippet';
 export { useSnippetBySlug } from './useSnippetBySlug';
 export { useSnippetByShortCode } from './useSnippetByShortCode';

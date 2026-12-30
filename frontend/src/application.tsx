@@ -20,7 +20,7 @@ const makeQueryClient = () =>
     },
   });
 
-export default async () => {
+export default function Application() {
   const queryClient = makeQueryClient();
   const trpcClient = createTRPCClient<AppRouter>({
     links: [
@@ -49,4 +49,4 @@ export default async () => {
       </TRPCProvider>
     </QueryClientProvider>
   );
-};
+}

@@ -1,18 +1,32 @@
-import { Box, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import {
+  Box,
+  Button,
+  Group,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { langMeta } from '../../../shared/theme';
 import { sampleCode } from '../../../entities/snippet';
-import { type EmptyStateProps, EXAMPLE_LANGS } from '..'
+import { EXAMPLE_LANGS } from '../lib/constants';
+import type { EmptyStateProps } from '../types';
 
 /** Пустое состояние дашборда: предложение создать сниппет или выбрать пример. */
-export default function EmptyState({ onCreateClick, onCreateExample, creating }: EmptyStateProps) {
+export default function EmptyState({
+  onCreateClick,
+  onCreateExample,
+  creating,
+}: EmptyStateProps) {
   return (
     <Stack align="center" gap="lg" py={64}>
       <Title order={2} ta="center">
         Создайте первый сниппет
       </Title>
       <Text c="dimmed" ta="center" maw={480}>
-        Пишите, запускайте и делитесь кодом прямо в браузере. Один клик — и у вас есть
-        ссылка, которую можно отправить ученикам или коллегам.
+        Пишите, запускайте и делитесь кодом прямо в браузере. Один клик — и у
+        вас есть ссылка, которую можно отправить ученикам или коллегам.
       </Text>
       <Button size="md" onClick={onCreateClick}>
         + Новый сниппет
@@ -20,7 +34,12 @@ export default function EmptyState({ onCreateClick, onCreateExample, creating }:
 
       <Group gap="sm" mt="md" w="100%" maw={640} wrap="nowrap">
         <Box style={{ flex: 1, height: 1, background: '#e9ecef' }} />
-        <Text c="dimmed" fz="xs" fw={700} style={{ letterSpacing: 1, whiteSpace: 'nowrap' }}>
+        <Text
+          c="dimmed"
+          fz="xs"
+          fw={700}
+          style={{ letterSpacing: 1, whiteSpace: 'nowrap' }}
+        >
           ИЛИ НАЧНИТЕ С ПРИМЕРА
         </Text>
         <Box style={{ flex: 1, height: 1, background: '#e9ecef' }} />
@@ -47,7 +66,11 @@ export default function EmptyState({ onCreateClick, onCreateExample, creating }:
               }}
             >
               <Group gap={8} mb={8}>
-                <Box w={10} h={10} style={{ borderRadius: '50%', background: meta.dot }} />
+                <Box
+                  w={10}
+                  h={10}
+                  style={{ borderRadius: '50%', background: meta.dot }}
+                />
                 <Text fw={600}>{meta.label}</Text>
               </Group>
               <Text c="dimmed" fz="xs" ff="monospace" lineClamp={2}>

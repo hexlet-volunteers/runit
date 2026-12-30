@@ -1,1 +1,1 @@
-export { default } from './ui/EmbedPage'
+export { default } from './ui/EmbedPage';

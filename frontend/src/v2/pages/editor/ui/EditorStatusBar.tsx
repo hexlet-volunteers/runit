@@ -1,18 +1,15 @@
-import {
-  Group,
-  Text,
-} from '@mantine/core';
+import { Group, Text } from '@mantine/core';
 import { runtimeLabel } from '../../../shared/theme';
 import { useEditorPrefs } from '../../../shared/lib';
-import { type Meta } from '..'
+import { type Meta } from '..';
 
 export type StatusBarProps = {
-  meta: Meta,
-  language: string,
+  meta: Meta;
+  language: string;
   cursor: {
     line: number;
     col: number;
-  },
+  };
   /**
    * Короткий вид для мобильного (#842). На 375 px все шесть подписей не
    * помещаются в строку 28 px и расползаются в две-три строки, ломая раскладку.
@@ -20,8 +17,8 @@ export type StatusBarProps = {
    * остальное (кодировка, версия, размер отступа) постоянно и на маленьком
    * экране только занимает место.
    */
-  compact?: boolean,
-}
+  compact?: boolean;
+};
 
 export default function EditorStatusBar(props: StatusBarProps) {
   const { meta, language, cursor, compact = false } = props;
@@ -65,8 +62,12 @@ export default function EditorStatusBar(props: StatusBarProps) {
       }}
     >
       <Group gap="lg" wrap="nowrap">
-        <Text fz={12} c="dimmed">{meta.label}</Text>
-        <Text fz={12} c="dimmed">{runtimeLabel(language)}</Text>
+        <Text fz={12} c="dimmed">
+          {meta.label}
+        </Text>
+        <Text fz={12} c="dimmed">
+          {runtimeLabel(language)}
+        </Text>
         <Text fz={12} c="dimmed">
           Строка {cursor.line}, столбец {cursor.col}
         </Text>
@@ -75,9 +76,13 @@ export default function EditorStatusBar(props: StatusBarProps) {
         </Text>
       </Group>
       <Group gap="lg" wrap="nowrap">
-        <Text fz={12} c="dimmed">UTF-8</Text>
-        <Text fz={12} c="dimmed">Runit v2.1</Text>
+        <Text fz={12} c="dimmed">
+          UTF-8
+        </Text>
+        <Text fz={12} c="dimmed">
+          Runit v2.1
+        </Text>
       </Group>
     </Group>
-  )
+  );
 }

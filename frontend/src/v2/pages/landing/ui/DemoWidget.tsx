@@ -70,7 +70,10 @@ export default function DemoWidget() {
             <Box
               w={8}
               h={8}
-              style={{ borderRadius: '50%', background: langMeta.javascript.dot }}
+              style={{
+                borderRadius: '50%',
+                background: langMeta.javascript.dot,
+              }}
             />
             <Text fz="sm" c="dimmed">
               {langMeta.javascript.label}
@@ -81,7 +84,12 @@ export default function DemoWidget() {
             loading={running}
             onClick={handleRun}
             leftSection={
-              <svg width={10} height={10} viewBox="0 0 24 24" fill="currentColor">
+              <svg
+                width={10}
+                height={10}
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
                 <path d="M8 5v14l11-7z" />
               </svg>
             }
@@ -96,7 +104,11 @@ export default function DemoWidget() {
             «Создать сниппет». */}
         <Box p="sm" style={{ background: editorColors.bg }}>
           <pre
-            style={{ ...CODE_FONT, color: editorColors.text, minHeight: '11em' }}
+            style={{
+              ...CODE_FONT,
+              color: editorColors.text,
+              minHeight: '11em',
+            }}
             // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={{ __html: `${highlightJs(code)}\n` }}
           />
@@ -121,7 +133,10 @@ export default function DemoWidget() {
               >
                 Результат
               </Text>
-              <Text fz={11} c={result.exitCode === 0 ? editorColors.ok : editorColors.error}>
+              <Text
+                fz={11}
+                c={result.exitCode === 0 ? editorColors.ok : editorColors.error}
+              >
                 {result.exitCode === 0 ? 'выполнено' : 'ошибка'} ·{' '}
                 {Math.round(result.durationMs)} мс
               </Text>

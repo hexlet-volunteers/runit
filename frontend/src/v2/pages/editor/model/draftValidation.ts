@@ -22,7 +22,10 @@ export const MAX_CODE_LENGTH = 100_000;
  * слишком большой код. Такие ошибки повтором запроса не лечатся, поэтому
  * автосохранение на них не запускается.
  */
-export function validateSnippetDraft(name: string, code: string): string | null {
+export function validateSnippetDraft(
+  name: string,
+  code: string,
+): string | null {
   if (name.trim().length === 0) {
     return 'Дайте сниппету имя — без него он не сохранится.';
   }

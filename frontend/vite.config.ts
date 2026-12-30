@@ -1,16 +1,18 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import svgr from "vite-plugin-svgr";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import svgr from 'vite-plugin-svgr';
 // https://vite.dev/config/
 
 export default defineConfig({
-  plugins: [react(), 
-  svgr({
-    svgrOptions: {
-      icon: true
-    }
-  })],
+  plugins: [
+    react(),
+    svgr({
+      svgrOptions: {
+        icon: true,
+      },
+    }),
+  ],
   resolve: {
     // react и react-dom должны резолвиться в единственную копию, иначе Vite
     // пребандлит их отдельно и контекст React не виден хукам.
@@ -38,7 +40,7 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: "/",
+    open: '/',
     /**
      * Кто может обращаться к dev-серверу из браузера.
      *
@@ -79,5 +81,5 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
-  }
-})
+  },
+});

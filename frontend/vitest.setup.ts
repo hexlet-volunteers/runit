@@ -28,7 +28,9 @@ if (!window.matchMedia) {
 if (!('ResizeObserver' in window)) {
   (window as unknown as Record<string, unknown>).ResizeObserver = class {
     observe() {}
+
     unobserve() {}
+
     disconnect() {}
   };
 }

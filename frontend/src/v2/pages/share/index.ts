@@ -1,1 +1,1 @@
-export { default } from './ui/SharePage'
+export { default } from './ui/SharePage';

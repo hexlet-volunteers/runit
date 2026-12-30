@@ -1,3 +1,4 @@
-import type { TrpcClient } from '../../../shared/api'
+import type { TrpcClient } from '../../../shared/api';
 
-export const generateSnippetName = (trpc: TrpcClient ) => trpc.snippets.generateSnippetName.query()
+export const generateSnippetName = (trpc: TrpcClient) =>
+  trpc.snippets.generateSnippetName.query();

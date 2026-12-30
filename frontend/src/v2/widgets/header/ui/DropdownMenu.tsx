@@ -7,21 +7,23 @@ import { initialsOf } from '../../../shared/lib';
 export default function DropdownMenu() {
   const { user, logout } = useSession();
   const navigate = useNavigate();
+  if (!user) return null;
+
   return (
     <Menu position="bottom-end" radius="md" width={200}>
       <Menu.Target>
         <UnstyledButton>
           <Avatar color="blue" radius="xl" variant="filled">
-            {initialsOf(user!.username)}
+            {initialsOf(user.username)}
           </Avatar>
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>{user?.username}</Menu.Label>
+        <Menu.Label>{user.username}</Menu.Label>
         <Menu.Item component={Link} to="/snippets">
           Мои сниппеты
         </Menu.Item>
-        <Menu.Item component={Link} to={`/u/${user!.username}`}>
+        <Menu.Item component={Link} to={`/u/${user.username}`}>
           Профиль
         </Menu.Item>
         <Menu.Item component={Link} to="/settings">

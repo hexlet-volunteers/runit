@@ -22,7 +22,12 @@ import { editorColors, langMeta } from '../../../shared/theme';
 import { useSession } from '../../../entities/user';
 import { useAuthModal } from '../../../features/auth';
 import { AppHeader } from '../../../widgets/header';
-import { editorPath, embedCodeFor, initialsOf, snippetUrl } from '../../../shared/lib';
+import {
+  editorPath,
+  embedCodeFor,
+  initialsOf,
+  snippetUrl,
+} from '../../../shared/lib';
 import { AppFooter } from '../../../widgets/footer';
 import CodeCard from './CodeCard';
 import NotFoundState from './NotFoundState';
@@ -51,12 +56,15 @@ export default function SharePage() {
   const { username = '', slug = '', shortCode } = useParams();
   const navigate = useNavigate();
   const trpc = useTRPCClient();
-  const { user, isGuest } = useSession();
+  const { isGuest } = useSession();
   const auth = useAuthModal();
 
   // Источник данных зависит от вида ссылки: короткая /s/:code или /s/:user/:slug.
   const byShortCode = useSnippetByShortCode(shortCode);
-  const bySlug = useSnippetBySlug(shortCode ? '' : username, shortCode ? '' : slug);
+  const bySlug = useSnippetBySlug(
+    shortCode ? '' : username,
+    shortCode ? '' : slug,
+  );
   const {
     data: snippet,
     isLoading,
@@ -195,9 +203,7 @@ export default function SharePage() {
                     )}
                   </CopyButton>
                   <Button
-                    onClick={() =>
-                      navigate(editorPath(snippet as Snippet))
-                    }
+                    onClick={() => navigate(editorPath(snippet as Snippet))}
                   >
                     Открыть в редакторе
                   </Button>
@@ -232,9 +238,7 @@ export default function SharePage() {
 
             <CodeCard
               snippet={snippet as Snippet}
-              onOpenEditor={() =>
-                navigate(editorPath(snippet as Snippet))
-              }
+              onOpenEditor={() => navigate(editorPath(snippet as Snippet))}
             />
 
             {/* Встраивание */}

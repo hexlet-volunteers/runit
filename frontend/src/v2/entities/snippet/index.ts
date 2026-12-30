@@ -1,5 +1,9 @@
 export type { Snippet, SnippetLanguage, SnippetVisibility } from './types';
-export { SNIPPET_LANGUAGES, isSnippetLanguage, toSnippetLanguage } from './types';
+export {
+  SNIPPET_LANGUAGES,
+  isSnippetLanguage,
+  toSnippetLanguage,
+} from './types';
 export {
   SNIPPET_VISIBILITIES,
   isSnippetVisibility,
@@ -9,7 +13,7 @@ export { sampleCode } from './lib/sampleCode';
 export { SNIPPETS_QUERY_KEY } from './lib/constants';
 export {
   openSnippet,
-  useSnippetById,
+  getSnippetById,
   useSnippetBySlug,
   useSnippetByShortCode,
   generateSnippetName,

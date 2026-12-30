@@ -1,11 +1,13 @@
-import {
-  CloseButton,
-  Group,
-  Title,
-} from '@mantine/core';
+import { CloseButton, Group, Title } from '@mantine/core';
 import { RunitLogo } from '../../../shared/ui';
 
-export default function FormHeader({ title, onClose }: { title: string; onClose: () => void }) {
+export default function FormHeader({
+  title,
+  onClose,
+}: {
+  title: string;
+  onClose: () => void;
+}) {
   return (
     <Group justify="space-between" wrap="nowrap">
       <Group gap="sm" wrap="nowrap">

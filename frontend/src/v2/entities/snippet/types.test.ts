@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { FILE_EXTENSIONS, fileExtension, snippetFileName } from '../../shared/lib';
+import {
+  FILE_EXTENSIONS,
+  fileExtension,
+  snippetFileName,
+} from '../../shared/lib';
 import {
   SNIPPET_LANGUAGES,
   SNIPPET_VISIBILITIES,
@@ -38,7 +42,9 @@ const BACKEND_LANGUAGES = [
 
 describe('языки', () => {
   test('список совпадает с перечислением бэкенда', () => {
-    expect([...SNIPPET_LANGUAGES].sort()).toEqual([...BACKEND_LANGUAGES].sort());
+    expect([...SNIPPET_LANGUAGES].sort()).toEqual(
+      [...BACKEND_LANGUAGES].sort(),
+    );
   });
 
   test('распознаёт известные и отвергает выдуманные', () => {

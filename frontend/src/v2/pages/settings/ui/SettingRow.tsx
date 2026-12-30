@@ -1,9 +1,5 @@
 import { type ReactNode } from 'react';
-import {
-  Box,
-  Group,
-  Text,
-} from '@mantine/core';
+import { Box, Group, Text } from '@mantine/core';
 
 /** Строка-настройка: заголовок + подпись слева, элемент управления справа. */
 export default function SettingRow({

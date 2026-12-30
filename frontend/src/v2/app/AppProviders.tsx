@@ -25,17 +25,14 @@ import { Notifications } from '@mantine/notifications';
 import './global.css';
 
 import { v2Theme } from './theme';
-import { SessionProvider } from './providers/';
-import { AuthModalProvider } from './providers';
+import { SessionProvider, AuthModalProvider } from './providers';
 
 export default function AppProviders({ children }: { children: ReactNode }) {
   return (
     <MantineProvider theme={v2Theme} withCssVariables withStaticClasses>
       <Notifications position="bottom-center" />
       <SessionProvider>
-        <AuthModalProvider>
-           {children}
-        </AuthModalProvider>
+        <AuthModalProvider>{children}</AuthModalProvider>
       </SessionProvider>
     </MantineProvider>
   );

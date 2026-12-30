@@ -1,11 +1,18 @@
-import { Box, Group, Loader, Text, Tooltip, UnstyledButton } from '@mantine/core';
+import {
+  Box,
+  Group,
+  Loader,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from '@mantine/core';
 import { editorColors } from '../../../shared/theme';
 import type { ConsoleLine } from '../../../shared/runner';
 import { IconTrash } from '../../../shared/ui';
 import HtmlPreview from '../../../shared/ui/HtmlPreview';
 import { isPreviewLanguage } from '../../../shared/runner/preview';
 import TabButton from './TabButton';
-import { type ConsolePanelProps } from '..'
+import { type ConsolePanelProps } from '..';
 
 const lineColor: Record<ConsoleLine['type'], string> = {
   log: editorColors.text,
@@ -27,7 +34,7 @@ export default function ConsolePanel({
   code,
   runKey,
   runtime,
-}: ConsolePanelProps ) {
+}: ConsolePanelProps) {
   // Для вёрстки (HTML/CSS) результат — отрендеренная страница, а не вывод в консоль.
   const previewMode = isPreviewLanguage(language);
   return (
@@ -53,7 +60,11 @@ export default function ConsolePanel({
       >
         <Group gap="lg" style={{ height: '100%' }}>
           {previewMode ? (
-            <TabButton active label="ПРЕВЬЮ" onClick={() => onTabChange('preview')} />
+            <TabButton
+              active
+              label="ПРЕВЬЮ"
+              onClick={() => onTabChange('preview')}
+            />
           ) : (
             <>
               <TabButton
@@ -64,22 +75,22 @@ export default function ConsolePanel({
               <TabButton
                 active={tab === 'input'}
                 label="ВВОД"
-            title="Данные, которые программа прочитает при запуске"
+                title="Данные, которые программа прочитает при запуске"
                 onClick={() => onTabChange('input')}
               />
             </>
           )}
         </Group>
         {previewMode ? null : (
-        <Tooltip label="Очистить консоль" withArrow>
-          <UnstyledButton
-            onClick={onClear}
-            aria-label="Очистить консоль"
-            style={{ color: editorColors.dim, display: 'flex' }}
-          >
-            <IconTrash />
-          </UnstyledButton>
-        </Tooltip>
+          <Tooltip label="Очистить консоль" withArrow>
+            <UnstyledButton
+              onClick={onClear}
+              aria-label="Очистить консоль"
+              style={{ color: editorColors.dim, display: 'flex' }}
+            >
+              <IconTrash />
+            </UnstyledButton>
+          </Tooltip>
         )}
       </Group>
 
@@ -128,14 +139,32 @@ export default function ConsolePanel({
           )}
         </Box>
       ) : (
-        <Box p="md" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <Box
+          p="md"
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+          }}
+        >
           {/* Формулировка нарочно бытовая: «stdin» ничего не объясняет тому,
               кто не работал с терминалом. */}
           <Text fz={12} c={editorColors.dim} mb={8}>
             Что программа «прочитает с клавиатуры» при запуске: одна строка —
-            один ответ. Нужно для задач с <Text span ff="monospace" fz={12} c={editorColors.text}>input()</Text>,{' '}
-            <Text span ff="monospace" fz={12} c={editorColors.text}>gets</Text> или{' '}
-            <Text span ff="monospace" fz={12} c={editorColors.text}>readline()</Text>.
+            один ответ. Нужно для задач с{' '}
+            <Text span ff="monospace" fz={12} c={editorColors.text}>
+              input()
+            </Text>
+            ,{' '}
+            <Text span ff="monospace" fz={12} c={editorColors.text}>
+              gets
+            </Text>{' '}
+            или{' '}
+            <Text span ff="monospace" fz={12} c={editorColors.text}>
+              readline()
+            </Text>
+            .
           </Text>
           <textarea
             value={stdin}

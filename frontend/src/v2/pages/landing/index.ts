@@ -1,1 +1,1 @@
-export { default } from './ui/LandingPage'
+export { default } from './ui/LandingPage';

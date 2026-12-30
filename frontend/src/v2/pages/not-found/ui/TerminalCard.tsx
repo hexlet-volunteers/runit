@@ -19,8 +19,13 @@ export default function TerminalCard() {
       }}
     >
       <Text ff="inherit" fz="inherit">
-        <Text component="span" c={editorColors.accent}>$</Text>
-        <Text component="span" c={editorColors.text}> runit open s/xK91q</Text>
+        <Text component="span" c={editorColors.accent}>
+          $
+        </Text>
+        <Text component="span" c={editorColors.text}>
+          {' '}
+          runit open s/xK91q
+        </Text>
       </Text>
       <Text ff="inherit" fz="inherit" style={{ color: editorColors.error }}>
         Ошибка 404: сниппет не найден

@@ -1,8 +1,4 @@
-import {
-  Box,
-  Group,
-  Text,
-} from '@mantine/core';
+import { Box, Group, Text } from '@mantine/core';
 
 /** Логотип Runit с иконкой и текстовым названием. */
 export function RunitLogo({ size = 28 }: { size?: number }) {
@@ -19,7 +15,12 @@ export function RunitLogo({ size = 28 }: { size?: number }) {
           justifyContent: 'center',
         }}
       >
-        <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="white">
+        <svg
+          width={size * 0.5}
+          height={size * 0.5}
+          viewBox="0 0 24 24"
+          fill="white"
+        >
           <path d="M8 5v14l11-7z" />
         </svg>
       </Box>

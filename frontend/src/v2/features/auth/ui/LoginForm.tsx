@@ -77,7 +77,12 @@ export default function LoginForm() {
             <Text component="label" htmlFor="login-password" size="sm" fw={500}>
               Пароль
             </Text>
-            <Anchor component="button" type="button" size="sm" onClick={() => setMode('reset')}>
+            <Anchor
+              component="button"
+              type="button"
+              size="sm"
+              onClick={() => setMode('reset')}
+            >
               Забыли пароль?
             </Anchor>
           </Group>
@@ -93,7 +98,12 @@ export default function LoginForm() {
         </Button>
         <Text size="sm" c="dimmed" ta="center">
           Нет аккаунта?{' '}
-          <Anchor component="button" type="button" fw={600} onClick={() => setMode('register')}>
+          <Anchor
+            component="button"
+            type="button"
+            fw={600}
+            onClick={() => setMode('register')}
+          >
             Зарегистрироваться
           </Anchor>
         </Text>

@@ -16,11 +16,13 @@ import {
 import { IconDice5 } from '@tabler/icons-react';
 import { langMeta, runtimeLabel } from '../../../shared/theme';
 import FieldLabel from './FieldLabel';
-import { VISIBILITY_HINTS, type Props, useCreateSnippet } from '..';
+import { VISIBILITY_HINTS } from '../lib/constants';
+import useCreateSnippet from '../model/useCreateSnippet';
+import type { Props } from '../types';
 
 /** Модальное окно создания нового сниппета с выбором языка, видимости и генерацией названия. */
 export default function NewSnippetModal({ opened, onClose }: Props) {
-  const { 
+  const {
     name,
     setName,
     language,
@@ -32,7 +34,7 @@ export default function NewSnippetModal({ opened, onClose }: Props) {
     rolling,
     rollName,
     createMutation,
-  } = useCreateSnippet({ opened, onClose })
+  } = useCreateSnippet({ opened, onClose });
 
   /**
    * Подпись среды берётся из того же справочника, что и статус-бар редактора
@@ -78,7 +80,7 @@ export default function NewSnippetModal({ opened, onClose }: Props) {
               aria-label="Сгенерировать название"
               c="dimmed"
             >
-              <IconDice5 size={20}/>
+              <IconDice5 size={20} />
             </ActionIcon>
           </Group>
         </Stack>
@@ -106,7 +108,11 @@ export default function NewSnippetModal({ opened, onClose }: Props) {
                     <Box
                       w={10}
                       h={10}
-                      style={{ borderRadius: '50%', background: meta.dot, flexShrink: 0 }}
+                      style={{
+                        borderRadius: '50%',
+                        background: meta.dot,
+                        flexShrink: 0,
+                      }}
                     />
                     <Text fz="sm" fw={active ? 700 : 500}>
                       {meta.label}
@@ -120,7 +126,11 @@ export default function NewSnippetModal({ opened, onClose }: Props) {
 
         <Stack gap={6}>
           <FieldLabel>Версия среды</FieldLabel>
-          <Select data={envOptions} value={envOptions[0]} allowDeselect={false} />
+          <Select
+            data={envOptions}
+            value={envOptions[0]}
+            allowDeselect={false}
+          />
         </Stack>
 
         <Stack gap={6}>

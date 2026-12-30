@@ -1,6 +1,8 @@
 import type { TrpcClient } from '../../../shared/api';
-import { sampleCode, createSnippet,
-    toSnippetLanguage,
+import {
+  sampleCode,
+  createSnippet,
+  toSnippetLanguage,
 } from '../../../entities/snippet';
 
 /** Создаёт сниппет-пример с указанным языком. Владельца сервер берёт из сессии. */

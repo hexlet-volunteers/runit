@@ -17,10 +17,14 @@ import Features from './Features';
 import Languages from './Languages';
 
 const scrollToEmbedding = () =>
-  document.getElementById('embedding')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document
+    .getElementById('embedding')
+    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 const scrollToFeatures = () =>
-  document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document
+    .getElementById('features')
+    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 export default function LandingPage() {
   const location = useLocation();
@@ -30,9 +34,11 @@ export default function LandingPage() {
     if (location.hash === '#embedding') scrollToEmbedding();
     if (location.hash === '#features') scrollToFeatures();
   }, [location.hash]);
-  
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
       <AppHeader />
 
       <Box component="main" style={{ flex: 1, background: '#f8f9fa' }}>
@@ -57,7 +63,12 @@ export default function LandingPage() {
               px={16}
               style={{ textTransform: 'none', fontWeight: 500 }}
               leftSection={
-                <svg width={12} height={12} viewBox="0 0 24 24" fill="currentColor">
+                <svg
+                  width={12}
+                  height={12}
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
                   <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
                 </svg>
               }
@@ -78,7 +89,13 @@ export default function LandingPage() {
               </Text>
             </Title>
 
-            <Text ta="center" c="dimmed" fz={{ base: 'md', sm: 'lg' }} maw={640} lh={1.6}>
+            <Text
+              ta="center"
+              c="dimmed"
+              fz={{ base: 'md', sm: 'lg' }}
+              maw={640}
+              lh={1.6}
+            >
               Runit — среда для написания и выполнения кода. Делитесь по ссылке,
               встраивайте живые сниппеты в статьи и уроки, редактируйте вместе —
               в реальном времени.
@@ -88,7 +105,12 @@ export default function LandingPage() {
               <Button size="lg" component={Link} to="/editor">
                 Создать сниппет
               </Button>
-              <Button size="lg" variant="light" component={Link} to="/embedding">
+              <Button
+                size="lg"
+                variant="light"
+                component={Link}
+                to="/embedding"
+              >
                 Как это встраивается →
               </Button>
             </Group>
@@ -117,7 +139,8 @@ export default function LandingPage() {
               Готовы попробовать?
             </Title>
             <Text ta="center" c="dimmed" maw={520}>
-              Создайте первый сниппет за минуту — без установки и настройки окружения.
+              Создайте первый сниппет за минуту — без установки и настройки
+              окружения.
             </Text>
             <Button size="lg" component={Link} to="/editor">
               Создать сниппет

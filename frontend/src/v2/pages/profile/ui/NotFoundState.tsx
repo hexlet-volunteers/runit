@@ -1,11 +1,5 @@
 import { Link } from 'react-router';
-import {
-  Button,
-  Center,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Button, Center, Stack, Text, Title } from '@mantine/core';
 
 /**
  * Состояние «Пользователь не найден».

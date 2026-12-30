@@ -2,7 +2,13 @@ import { Box, Button, Tooltip } from '@mantine/core';
 import { editorColors } from '../../../shared/theme';
 
 /** Заблокированная кнопка с тултипом. Используется для ещё не реализованных массовых действий. */
-export default function DisabledAction({ label, tooltip }: { label: string; tooltip: string }) {
+export default function DisabledAction({
+  label,
+  tooltip,
+}: {
+  label: string;
+  tooltip: string;
+}) {
   return (
     <Tooltip label={tooltip} withArrow>
       <Box>
