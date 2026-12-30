@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.13](https://github.com/hexlet-volunteers/runit/compare/v0.2.12...v0.2.13) (2026-12-30)
+
+
+### Build System
+
+* **ts:** связать проекты через references, перейти на TypeScript 6 и NodeNext ([#1018](https://github.com/hexlet-volunteers/runit/issues/1018)) ([56ec334](https://github.com/hexlet-volunteers/runit/commit/56ec33492a9a1c4285ca2c515c3c8f986b9cac6a))
+
 ## [0.2.12](https://github.com/hexlet-volunteers/runit/compare/v0.2.11...v0.2.12) (2026-12-30)
 
 
@@ -13,7 +20,6 @@
 * **deps-dev:** bump postcss-selector-parser from 7.1.7 to 7.2.1 in /frontend ([#1021](https://github.com/hexlet-volunteers/runit/issues/1021)) ([ef8bbe3](https://github.com/hexlet-volunteers/runit/commit/ef8bbe3768fba3d339a9056d2678517c7f23d1ce))
 * **deps-dev:** bump vite from 7.3.7 to 7.3.8 in /frontend ([#1020](https://github.com/hexlet-volunteers/runit/issues/1020)) ([6e495ed](https://github.com/hexlet-volunteers/runit/commit/6e495ed95e46d81da513f7448d21b548f479335b))
 * **deps-dev:** bump vite from 8.3.5 to 8.4.4 ([#1019](https://github.com/hexlet-volunteers/runit/issues/1019)) ([6df0602](https://github.com/hexlet-volunteers/runit/commit/6df0602165cbbb2cc6dbff288184e3af1d9e4af9))
-* **deps:** bump minimatch from 11.0.10 to 11.0.31 ([#1024](https://github.com/hexlet-volunteers/runit/issues/1024)) ([81272c3](https://github.com/hexlet-volunteers/runit/commit/81272c3b1b65b022af8f8128fc5fbdd6bc15bc13))
 * **deps:** bump semver from 7.8.5 to 7.8.6 ([#1022](https://github.com/hexlet-volunteers/runit/issues/1022)) ([dbf516a](https://github.com/hexlet-volunteers/runit/commit/dbf516a2586aba391606a336ff7a22e44b1151f4))
 
 ## [0.2.11](https://github.com/hexlet-volunteers/runit/compare/v0.2.10...v0.2.11) (2026-12-03)
