@@ -224,6 +224,49 @@ describe('регистрация, вход и сессия', () => {
   });
 
   /**
+   * Access-токен истекает через 15 минут, и cookie пропадает раньше refresh.
+   * Ответ «не найден» клиент продлевать не станет — владелец видел «Сниппет не
+   * найден» на своём же сниппете и терял несохранённый код.
+   */
+  describe('приватный сниппет с истёкшим access-токеном', () => {
+    let snippetId: number;
+
+    const openSnippet = async (id: number, cookie?: string) => {
+      const response = await app.inject({
+        method: 'GET',
+        url: `/trpc/snippets.getSnippetById?input=${id}`,
+        headers: cookie ? { cookie } : {},
+      });
+      return response.json().error?.data.code ?? 'OK';
+    };
+
+    beforeAll(async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/trpc/snippets.createSnippet',
+        headers: { cookie: cookieHeader(), 'csrf-token': csrfToken },
+        payload: { name: 'expired', code: 'x', language: 'javascript' },
+      });
+      snippetId = response.json().result.data.id;
+    });
+
+    test('владельцу предлагается продлить сессию', async () => {
+      const onlyRefresh = `refreshToken=${jar.get('refreshToken')}`;
+
+      expect(await openSnippet(snippetId, cookieHeader())).toBe('OK');
+      expect(await openSnippet(snippetId, onlyRefresh)).toBe('UNAUTHORIZED');
+    });
+
+    test('ответ не выдаёт, существует ли сниппет', async () => {
+      const onlyRefresh = `refreshToken=${jar.get('refreshToken')}`;
+
+      expect(await openSnippet(999_999, onlyRefresh)).toBe('UNAUTHORIZED');
+      expect(await openSnippet(snippetId)).toBe('NOT_FOUND');
+      expect(await openSnippet(999_999)).toBe('NOT_FOUND');
+    });
+  });
+
+  /**
    * Ошибка проверки данных должна читаться человеком. tRPC по умолчанию кладёт
    * в message сериализованный ZodError, и интерфейс показывал пользователю
    * строку вида `[{"code":"too_big","maximum":30,...}]`.
